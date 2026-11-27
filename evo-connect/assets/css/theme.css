@@ -1,0 +1,142 @@
+/* EVO Connect – tema (estrutura da página, barra superior, rodapé).
+   As variáveis de cor (--evo-*) vêm do plugin EVO Connect Core; os valores
+   abaixo garantem o visual mesmo se o plugin estiver desativado. */
+
+:root {
+	--evo-brand: #7E9BD0;
+	--evo-brand-ink: #12203A;
+	--evo-bg: #F3F6FB;
+	--evo-surface: #FFFFFF;
+	--evo-surface-2: #EBF0F7;
+	--evo-line: #DAE1EC;
+	--evo-fg: #14213A;
+	--evo-muted: #5B6A82;
+	--evo-accent: #3F5F92;
+	--evo-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--evo-top-h: 64px;
+	color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) { --evo-bg: #0E131B; --evo-surface: #151C27; --evo-surface-2: #1C2533; --evo-line: #283342; --evo-fg: #EEF2F7; --evo-muted: #97A5B9; --evo-accent: #A9C0E6; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --evo-bg: #0E131B; --evo-surface: #151C27; --evo-surface-2: #1C2533; --evo-line: #283342; --evo-fg: #EEF2F7; --evo-muted: #97A5B9; --evo-accent: #A9C0E6; color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	min-height: 100vh; display: flex; flex-direction: column;
+	margin: 0; background: var(--evo-bg); color: var(--evo-fg); font-family: var(--evo-font);
+	font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--evo-brand); }
+img, svg, video, iframe { max-width: 100%; }
+a { color: var(--evo-accent); }
+:focus-visible { outline: 2px solid var(--evo-accent); outline-offset: 2px; }
+
+.evo-skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--evo-surface); color: var(--evo-fg); padding: 8px 14px; border-radius: 8px; }
+.evo-skip:focus { left: 12px; }
+.screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+/* Container */
+.evo-container {
+	max-width: 1440px; margin: 0 auto;
+	padding-left: max(16px, env(safe-area-inset-left, 0px));
+	padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 900px) {
+	.evo-container { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+}
+.evo-site-main { flex: 1 0 auto; }
+.evo-page { padding-block: 32px 56px; }
+.evo-page--aula { padding-top: 24px; }
+.evo-page-title { margin: 0 0 8px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+.evo-page-lead { margin: 0 0 12px; color: var(--evo-muted); max-width: 65ch; }
+.evo-entry-content { max-width: 75ch; line-height: 1.65; }
+.evo-entry + .evo-entry { margin-top: 32px; }
+
+/* Barra superior */
+.evo-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--evo-brand); color: var(--evo-brand-ink); }
+.admin-bar .evo-top { top: calc(env(safe-area-inset-top, 0px) + 32px); }
+@media (max-width: 782px) { .admin-bar .evo-top { top: env(safe-area-inset-top, 0px); } }
+.evo-top-inner {
+	max-width: 1440px; margin: 0 auto; height: var(--evo-top-h); display: flex; align-items: center; gap: 20px;
+	padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 900px) {
+	.evo-top-inner { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+}
+.evo-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--evo-brand-ink); white-space: nowrap; flex: none; }
+.evo-brand-logo, .evo-brand-logo svg { display: block; width: 44px; height: 44px; }
+img.evo-brand-logo { width: auto; max-height: 44px; }
+.evo-brand-name { display: grid; line-height: 1.1; }
+.evo-brand-name b { font-weight: 800; font-size: 17px; }
+.evo-brand-name small { font-weight: 600; opacity: .75; letter-spacing: .14em; font-size: 10px; text-transform: uppercase; }
+
+.evo-nav-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
+.evo-nav-list a { display: block; padding: 8px 12px; border-radius: 999px; color: var(--evo-brand-ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+.evo-nav-list .current-menu-item > a, .evo-nav-list .current_page_item > a { background: #fff; }
+.evo-nav-list a:hover { background: rgba(255, 255, 255, .4); }
+
+.evo-top-search { margin-left: auto; flex: 0 1 340px; min-width: 0; }
+.evo-top-search label { position: relative; display: block; }
+.evo-top-search svg { position: absolute; left: 14px; top: 12px; color: #5B6A82; pointer-events: none; }
+.evo-top-search input {
+	width: 100%; height: 40px; border-radius: 999px; border: 0; background: #fff; color: #14213A;
+	padding: 0 14px 0 40px; font: 14px var(--evo-font);
+}
+.evo-top-search input::placeholder { color: #5B6A82; }
+.evo-top-search ~ .evo-iconbtn { margin-left: 0; }
+.evo-iconbtn {
+	margin-left: auto; width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; cursor: pointer;
+	background: rgba(255, 255, 255, .35); color: var(--evo-brand-ink); display: grid; place-items: center;
+}
+.evo-iconbtn:hover { background: rgba(255, 255, 255, .6); }
+.evo-ic-sun { display: none; }
+:root[data-theme="dark"] .evo-ic-sun { display: block; }
+:root[data-theme="dark"] .evo-ic-moon { display: none; }
+
+.evo-user { position: relative; flex: none; }
+.evo-avatar-btn {
+	width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; background: var(--evo-brand-ink);
+	color: #fff; font: 700 13px var(--evo-font); display: grid; place-items: center;
+}
+.evo-user-menu {
+	position: absolute; right: 0; top: calc(100% + 10px); min-width: 240px; background: var(--evo-surface); color: var(--evo-fg);
+	border: 1px solid var(--evo-line); border-radius: 14px; box-shadow: 0 16px 40px rgba(10, 16, 28, .18); padding: 8px; display: grid;
+}
+.evo-user-menu[hidden] { display: none; }
+.evo-user-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--evo-line); margin-bottom: 6px; display: grid; }
+.evo-user-head small { color: var(--evo-muted); overflow-wrap: anywhere; }
+.evo-user-menu a { padding: 9px 10px; border-radius: 8px; color: var(--evo-fg); text-decoration: none; font-size: 14px; }
+.evo-user-menu a:hover { background: var(--evo-surface-2); }
+
+.evo-user-menu-nav { display: none; border-bottom: 1px solid var(--evo-line); margin-bottom: 6px; padding-bottom: 6px; }
+.evo-user-menu-nav .evo-nav-list { display: grid; gap: 0; }
+.evo-user-menu-nav .evo-nav-list a { color: var(--evo-fg); border-radius: 8px; padding: 9px 10px; font-weight: 500; }
+.evo-user-menu-nav .evo-nav-list .current-menu-item > a { background: var(--evo-surface-2); }
+@media (max-width: 960px) { .evo-nav { display: none; } .evo-user-menu-nav { display: block; } }
+@media (max-width: 560px) {
+	.evo-brand-name { display: none; }
+	.evo-top-inner { gap: 10px; }
+}
+
+/* Rodapé */
+.evo-footer { border-top: 1px solid var(--evo-line); background: var(--evo-surface); color: var(--evo-muted); font-size: 13px; }
+.evo-footer-inner {
+	max-width: 1440px; margin: 0 auto; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; align-items: center;
+	padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 900px) {
+	.evo-footer-inner { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+}
+.evo-footer-menu { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; flex-wrap: wrap; }
+.evo-footer-menu a { color: var(--evo-muted); text-decoration: none; }
+.evo-footer-menu a:hover { color: var(--evo-fg); }
+
+/* Paginação genérica */
+.nav-links { display: flex; gap: 6px; margin-top: 32px; }
+.nav-links .page-numbers { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--evo-line); text-decoration: none; color: var(--evo-fg); }
+.nav-links .current { background: var(--evo-fg); color: var(--evo-bg); }
+
+/* Página montada no Elementor: sem espaçamento extra do tema */
+.evo-elementor-page .evo-site-main > .elementor { width: 100%; }

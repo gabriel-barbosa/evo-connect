@@ -1,0 +1,14 @@
+.evo-tabela-admin { margin-top: 8px; }
+.evo-tabela-admin th, .evo-tabela-admin td { vertical-align: middle; padding: 6px 8px; }
+.evo-tabela-wrap { overflow-x: auto; }
+.evo-tabela-admin { min-width: 760px; }
+.evo-tabela-admin select { width: 100%; max-width: 200px; }
+.evo-tabela-admin .evo-num { width: 70px; text-align: right; }
+.evo-tabela-admin .evo-total { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.evo-col-handle { width: 18px; cursor: move; color: #8c8f94; text-align: center; user-select: none; }
+.evo-tabela-row.ui-sortable-helper { background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.evo-checklist { max-height: 220px; overflow: auto; display: grid; gap: 4px; }
+.evo-materiais { margin: 0; }
+.evo-materiais li { padding: 6px 10px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; margin-bottom: 6px; }
+.evo-materiais .button-link { color: #b32d2e; margin-left: 8px; }
+.evo-video-ok code { font-size: 12px; }

@@ -1,0 +1,179 @@
+/**
+ * EVO Connect – catálogo (filtros sem recarregar), Minha lista e o campo
+ * molecular do destaque.
+ */
+(function () {
+	'use strict';
+
+	var cfg = window.EVO_CONNECT || {};
+
+	function api(path, opts) {
+		opts = opts || {};
+		opts.credentials = 'same-origin';
+		opts.headers = Object.assign({ 'X-WP-Nonce': cfg.nonce }, opts.headers || {});
+		return fetch(cfg.rest + path, opts).then(function (r) {
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			return r.json();
+		});
+	}
+
+	function countLabel(n) {
+		var i = cfg.i18n || {};
+		return n === 1 ? (i.aula || '1 aula') : (i.aulas || '%d aulas').replace('%d', n);
+	}
+
+	/* ---------------- Catálogo ---------------- */
+
+	function Catalog(root) {
+		this.root = root;
+		this.form = root.querySelector('form');
+		this.results = root.querySelector('[data-evo-results]');
+		this.count = root.querySelector('[data-evo-count]');
+		this.more = root.querySelector('[data-evo-more]');
+		this.clear = root.querySelector('[data-evo-clear]');
+		this.title = root.querySelector('.evo-row-head h2');
+		this.timer = null;
+		this.seq = 0;
+		this.bind();
+	}
+
+	Catalog.prototype.params = function (page) {
+		var fd = new FormData(this.form);
+		var p = new URLSearchParams();
+		fd.forEach(function (v, k) { if (String(v).trim() !== '') p.set(k, String(v).trim()); });
+		if (page && page > 1) p.set('pagina', page);
+		return p;
+	};
+
+	Catalog.prototype.bind = function () {
+		var self = this;
+		this.form.addEventListener('submit', function (e) { e.preventDefault(); self.load(1, false); });
+		this.form.addEventListener('change', function (e) {
+			if (e.target.tagName === 'SELECT') e.target.classList.toggle('is-active', !!e.target.value);
+			self.load(1, false);
+		});
+		var q = this.form.querySelector('input[type=search]');
+		if (q) q.addEventListener('input', function () {
+			clearTimeout(self.timer);
+			self.timer = setTimeout(function () { self.load(1, false); }, 250);
+		});
+		if (this.clear) this.clear.addEventListener('click', function (e) {
+			e.preventDefault();
+			self.form.reset();
+			Array.prototype.forEach.call(self.form.querySelectorAll('select'), function (s) { s.value = ''; s.classList.remove('is-active'); });
+			if (q) q.value = '';
+			self.load(1, false);
+		});
+		if (this.more) this.more.addEventListener('click', function () {
+			self.load(parseInt(self.more.getAttribute('data-page'), 10) + 1, true);
+		});
+		window.addEventListener('popstate', function () { window.location.reload(); });
+	};
+
+	Catalog.prototype.load = function (page, append) {
+		var self = this;
+		var params = this.params(page);
+		var seq = ++this.seq;
+		var hasFilters = Array.from(params.keys()).some(function (k) { return k !== 'pagina'; });
+
+		var url = new URL(window.location.href);
+		url.search = this.params(1).toString();
+		history.replaceState(null, '', url.toString());
+
+		this.root.classList.add('is-loading');
+		api('aulas?' + params.toString(), { method: 'GET' }).then(function (data) {
+			if (seq !== self.seq) return;
+			var empty = '<p class="evo-empty">' + ((cfg.i18n && cfg.i18n.semResult) || '') + '</p>';
+			if (append) {
+				var grid = self.results.querySelector('.evo-grid');
+				if (grid) grid.insertAdjacentHTML('beforeend', data.html);
+			} else {
+				self.results.innerHTML = data.html ? '<div class="evo-grid">' + data.html + '</div>' : empty;
+			}
+			if (self.count) self.count.textContent = countLabel(data.total);
+			if (self.title) self.title.textContent = hasFilters ? 'Resultados' : 'Todas as aulas';
+			if (self.clear) self.clear.hidden = !hasFilters;
+			if (self.more) {
+				self.more.setAttribute('data-page', data.pagina);
+				self.more.hidden = data.pagina >= data.paginas;
+			}
+		}).catch(function () {
+			if (seq !== self.seq) return;
+			self.results.innerHTML = '<p class="evo-empty">' + ((cfg.i18n && cfg.i18n.erro) || '') + '</p>';
+		}).then(function () {
+			if (seq === self.seq) self.root.classList.remove('is-loading');
+		});
+	};
+
+	/* ---------------- Minha lista ---------------- */
+
+	var ICON_PLUS = '<svg class="evo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+	var ICON_CHECK = '<svg class="evo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+	document.addEventListener('click', function (e) {
+		var btn = e.target.closest('[data-evo-save]');
+		if (!btn) return;
+		e.preventDefault();
+		btn.disabled = true;
+		api('minha-lista', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ aula: parseInt(btn.getAttribute('data-evo-save'), 10) })
+		}).then(function (r) {
+			btn.setAttribute('aria-pressed', r.salvo ? 'true' : 'false');
+			btn.innerHTML = (r.salvo ? ICON_CHECK : ICON_PLUS) + '<span>' + (r.salvo ? cfg.i18n.salvo : cfg.i18n.salvar) + '</span>';
+		}).catch(function () {}).then(function () { btn.disabled = false; });
+	});
+
+	/* ---------------- Campo molecular do destaque ---------------- */
+
+	function molecules(c) {
+		var x = c.getContext('2d');
+		if (!x) return;
+		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var W, H, P = [], line, dot;
+		function colors() {
+			var cs = getComputedStyle(c);
+			line = (cs.getPropertyValue('--evo-mol-line') || '63,95,146').trim();
+			dot = (cs.getPropertyValue('--evo-mol-dot') || 'rgba(63,95,146,.55)').trim();
+		}
+		function size() {
+			var r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+			W = r.width; H = r.height;
+			c.width = W * d; c.height = H * d;
+			x.setTransform(d, 0, 0, d, 0, 0);
+			var n = Math.min(90, Math.round(W * H / 9000));
+			P = [];
+			for (var i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: 1 + Math.random() * 2.4 });
+			colors();
+		}
+		function draw() {
+			x.clearRect(0, 0, W, H);
+			var i, j, a, b, d;
+			for (i = 0; i < P.length; i++) {
+				a = P[i];
+				if (!reduce) { a.x += a.vx; a.y += a.vy; if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1; }
+			}
+			x.lineWidth = 1;
+			for (i = 0; i < P.length; i++) for (j = i + 1; j < P.length; j++) {
+				a = P[i]; b = P[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+				if (d < 120) { x.strokeStyle = 'rgba(' + line + ',' + ((1 - d / 120) * .35) + ')'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+			}
+			x.fillStyle = dot;
+			for (i = 0; i < P.length; i++) { a = P[i]; x.beginPath(); x.arc(a.x, a.y, a.r, 0, 7); x.fill(); }
+			if (!reduce && !document.hidden) requestAnimationFrame(draw);
+		}
+		size(); draw();
+		window.addEventListener('resize', function () { size(); if (reduce) draw(); });
+		document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) draw(); });
+		document.addEventListener('evo:themechange', function () { colors(); if (reduce) draw(); });
+	}
+
+	function boot() {
+		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-catalog]'), function (el) { new Catalog(el); });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-molecules]'), molecules);
+	}
+
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+	else boot();
+})();
