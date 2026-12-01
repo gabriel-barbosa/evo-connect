@@ -12,3 +12,10 @@
 .evo-materiais li { padding: 6px 10px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; margin-bottom: 6px; }
 .evo-materiais .button-link { color: #b32d2e; margin-left: 8px; }
 .evo-video-ok code { font-size: 12px; }
+.evo-destaques { margin: 16px 0; max-width: 760px; counter-reset: evo-d; list-style: none; padding: 0; }
+.evo-destaques li { counter-increment: evo-d; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; margin-bottom: 8px; }
+.evo-destaques li::before { content: counter(evo-d); font-weight: 700; color: #3F5F92; width: 18px; text-align: center; }
+.evo-destaque-info { display: grid; flex: 1; min-width: 0; }
+.evo-destaque-info small { color: #646970; }
+.evo-destaque-remove { color: #b32d2e !important; }
+.evo-destaques-add select { min-width: 360px; max-width: 100%; }

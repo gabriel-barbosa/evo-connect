@@ -154,17 +154,41 @@ class Render {
 		return '<div class="evo-grid">' . $cards . '</div>';
 	}
 
-	public static function hero( int $aula_id = 0 ): string {
-		$aula_id = $aula_id ?: Catalog::featured_id();
-		if ( ! $aula_id ) {
+	/**
+	 * Destaque do topo. Com mais de uma aula vira slider.
+	 *
+	 * @param int[] $ids IDs específicos (opcional); padrão = destaques configurados.
+	 */
+	public static function hero( array $ids = array() ): string {
+		$ids = $ids ?: Catalog::featured_ids();
+		if ( ! $ids ) {
 			return '';
 		}
-		return evo_template_html( 'destaque', array( 'aula' => self::card_data( $aula_id ), 'excerpt' => get_the_excerpt( $aula_id ) ) );
+		$slides = array();
+		foreach ( $ids as $id ) {
+			$data             = self::card_data( (int) $id );
+			$data['excerpt']  = get_the_excerpt( (int) $id );
+			$data['image']    = self::hero_image( (int) $id );
+			$slides[]         = $data;
+		}
+		return evo_template_html( 'destaque', array(
+			'slides'   => $slides,
+			'autoplay' => (int) Settings::get( 'hero_autoplay' ),
+		) );
+	}
+
+	/** Imagem grande do slide (destacada ou thumbnail do Panda); vazio = campo molecular. */
+	private static function hero_image( int $post_id ): string {
+		if ( has_post_thumbnail( $post_id ) ) {
+			return (string) get_the_post_thumbnail_url( $post_id, 'large' );
+		}
+		return (string) evo_aula_meta( $post_id, 'thumb_url' );
 	}
 
 	/** Composição padrão da home. */
 	public static function home(): string {
-		$out  = self::hero();
+		$out  = '<h1 class="screen-reader-text">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>';
+		$out .= self::hero();
 		$out .= '<div class="evo-rails">';
 		$uid  = get_current_user_id();
 		if ( $uid ) {

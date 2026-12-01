@@ -140,3 +140,36 @@ img.evo-brand-logo { width: auto; max-height: 44px; }
 
 /* Página montada no Elementor: sem espaçamento extra do tema */
 .evo-elementor-page .evo-site-main > .elementor { width: 100%; }
+
+/* Tela de acesso (login e cadastro) */
+.evo-auth-page::before { display: none; }
+.evo-auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 44%) minmax(0, 1fr); }
+.evo-auth-brand {
+	position: relative; overflow: hidden; background: var(--evo-brand); color: var(--evo-brand-ink);
+	display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+	padding: calc(40px + env(safe-area-inset-top, 0px)) 48px calc(40px + env(safe-area-inset-bottom, 0px)) max(48px, env(safe-area-inset-left, 0px));
+	--evo-mol-line: 255, 255, 255; --evo-mol-dot: rgba(255, 255, 255, .75);
+}
+.evo-auth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+.evo-auth-logo { position: relative; display: block; width: 88px; height: 88px; }
+.evo-auth-logo svg { width: 100%; height: 100%; display: block; }
+.evo-auth-brand-text { position: relative; max-width: 30ch; }
+.evo-auth-kicker { margin: 0 0 10px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; }
+.evo-auth-claim { margin: 0; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.08; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
+.evo-auth-legal { position: relative; margin: 0; font-size: 12.5px; opacity: .8; max-width: 40ch; }
+.evo-auth-main {
+	display: grid; align-items: center; background: var(--evo-bg);
+	padding: calc(48px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 860px) {
+	.evo-auth-layout { grid-template-columns: minmax(0, 1fr); }
+	.evo-auth-brand {
+		flex-direction: row; align-items: center; gap: 16px; min-height: 0;
+		padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
+	}
+	.evo-auth-logo { width: 52px; height: 52px; flex: none; }
+	.evo-auth-claim { font-size: 17px; letter-spacing: -.01em; }
+	.evo-auth-kicker { margin-bottom: 4px; }
+	.evo-auth-legal { display: none; }
+	.evo-auth-main { align-items: start; padding-top: 32px; }
+}

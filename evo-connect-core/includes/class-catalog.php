@@ -38,7 +38,7 @@ class Catalog {
 		register_rest_route( 'evo/v1', '/aulas', array(
 			'methods'             => 'GET',
 			'callback'            => array( __CLASS__, 'rest_list' ),
-			'permission_callback' => fn() => is_user_logged_in() || ! Settings::get( 'require_login' ),
+			'permission_callback' => fn() => Access::has_access() || ! Settings::get( 'require_login' ),
 			'args'                => $args,
 		) );
 	}
@@ -245,18 +245,19 @@ class Catalog {
 		return array_slice( $q->posts, 0, $limit );
 	}
 
-	/** Aula em destaque mais recente que o usuário pode ver. */
-	public static function featured_id(): int {
-		$q = self::query( array(), 1, 1, array(
-			'fields'        => 'ids',
-			'no_found_rows' => true,
-			'meta_query'    => array( array( 'key' => '_evo_featured', 'value' => '1' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
-		) );
-		if ( $q->posts ) {
-			return (int) $q->posts[0];
+	/**
+	 * Destaques da home na ordem definida, só os que o usuário pode ver.
+	 * Sem destaques escolhidos, usa a aula mais recente.
+	 */
+	public static function featured_ids(): array {
+		$ids = Featured::ids();
+		if ( $ids ) {
+			$visible = self::keep_order( $ids, Featured::MAX );
+			if ( $visible ) {
+				return $visible;
+			}
 		}
-		$latest = self::rail_ids( 'novidades', '', 1 );
-		return $latest ? (int) $latest[0] : 0;
+		return self::rail_ids( 'novidades', '', 1 );
 	}
 
 	/** Aulas relacionadas: mesmo produto ou categoria. */

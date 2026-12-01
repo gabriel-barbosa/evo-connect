@@ -104,12 +104,27 @@ class Access {
 	}
 
 	public static function require_login(): void {
-		if ( ! Settings::get( 'require_login' ) || is_user_logged_in() || self::is_public_request() ) {
+		if ( ! Settings::get( 'require_login' ) || self::is_public_request() ) {
 			return;
 		}
-		$current = home_url( add_query_arg( array() ) );
-		wp_safe_redirect( self::login_url( $current ) );
-		exit;
+		if ( ! is_user_logged_in() ) {
+			$current = home_url( add_query_arg( array() ) );
+			wp_safe_redirect( self::login_url( $current ) );
+			exit;
+		}
+		// Logado, mas com acesso vencido ou pendente: vai para a página que explica a situação.
+		if ( ! self::has_access() ) {
+			$page = (int) Settings::get( 'login_page' );
+			if ( $page ) {
+				wp_safe_redirect( (string) get_permalink( $page ) );
+				exit;
+			}
+			wp_die(
+				esc_html__( 'Seu acesso ao EVO Connect não está ativo. Fale com seu consultor EVO.', 'evo-connect' ),
+				esc_html__( 'Acesso não ativo', 'evo-connect' ),
+				array( 'response' => 403, 'link_url' => wp_logout_url(), 'link_text' => __( 'Sair', 'evo-connect' ) )
+			);
+		}
 	}
 
 	/** Aula de outro público: responde 403 com mensagem amigável. */

@@ -17,8 +17,8 @@ if ( ! evo_theme_location( 'single' ) ) :
 			?>
 			<main class="evo-container evo-page">
 				<?php
-				$evo_app_page = has_shortcode( get_the_content(), 'evo_catalogo' ) || has_shortcode( get_the_content(), 'evo_home' );
-				if ( ! has_shortcode( get_the_content(), 'evo_home' ) ) :
+				$evo_app_page = has_shortcode( get_the_content(), 'evo_catalogo' ) || has_shortcode( get_the_content(), 'evo_home' ) || has_shortcode( get_the_content(), 'evo_perfil' );
+				if ( ! has_shortcode( get_the_content(), 'evo_home' ) && ! has_shortcode( get_the_content(), 'evo_perfil' ) ) :
 					?>
 					<h1 class="evo-page-title"><?php the_title(); ?></h1>
 				<?php endif; ?>

@@ -16,7 +16,7 @@ class Favorites {
 			register_rest_route( 'evo/v1', '/minha-lista', array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'rest_toggle' ),
-				'permission_callback' => fn() => is_user_logged_in(),
+				'permission_callback' => fn() => Access::has_access(),
 				'args'                => array( 'aula' => array( 'type' => 'integer', 'required' => true ) ),
 			) );
 		} );

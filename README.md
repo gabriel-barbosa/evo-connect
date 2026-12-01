@@ -30,7 +30,7 @@ Com essa separação, trocar o visual no futuro não apaga nenhum conteúdo.
    A chave nunca deve ir para o GitHub nem para mensagens.
 6. Em **EVO Connect → Configurações**:
    - cole o **domínio do player** do Panda (aparece no código de incorporação de qualquer vídeo, algo como `player-vz-xxxxxxxx-xxx.tv.pandavideo.com.br`);
-   - crie uma página "Aulas" com o shortcode `[evo_catalogo]` e selecione-a como **Página do catálogo**.
+   - confira as páginas criadas automaticamente: **Entrar**, **Primeiro acesso**, **Meu perfil** e **Aulas**.
 7. Em **Configurações → Geral**, o "Título do site" aparece ao lado do logo (ex.: `Connect`) e a "Descrição" logo abaixo (ex.: `Educação científica`).
 
 ### Requisitos do servidor
@@ -50,18 +50,53 @@ Tudo fica no menu **EVO Connect** do painel:
 - **Categorias, Produtos, Regiões do corpo, Formatos, Planos de aplicação**: listas editáveis, com subníveis (ex.: Face → Lábios; EvoFill → EvoFill Derm). Filtrar por "Face" traz também as aulas de "Lábios".
 - **Palestrantes**: nome, foto, mini-bio, registro profissional, especialidade e instituição.
 
-## Público e perfis de usuário
+## Usuários e acesso (etapa 2)
 
-| Perfil (função no WordPress) | Vê |
-|---|---|
-| Médico (`evo_medico`) | Aulas de "Todos" e "Médicos" |
-| HOF (`evo_hof`) | Aulas de "Todos" e "HOF" |
-| Colaborador (`evo_colaborador`) | Tudo |
-| Administrador | Tudo |
+### Perfis
+
+| Perfil (função no WordPress) | Como entra | Vê |
+|---|---|---|
+| Médico (`evo_medico`) | Cadastro + cliente do Mercos com segmento Médico | Aulas de "Todos" e "Médicos" |
+| HOF (`evo_hof`) | Cadastro + cliente do Mercos com segmento HOF | Aulas de "Todos" e "HOF" |
+| Profissional (`evo_profissional`) | Cliente de outro segmento do Mercos | Só aulas de "Todos", até alguém reclassificar (aparece um aviso no painel) |
+| Colaborador (`evo_colaborador`) | Cadastro com e-mail dos domínios configurados | Tudo |
+| Administrador / Editor | Interno | Tudo, sem validade |
+
+### Regras
+
+- **Cadastro** (página "Primeiro acesso"): nome, e-mail, telefone, CPF/CNPJ da compra, senha e aceite de privacidade. O CPF/CNPJ é validado (dígitos) e consultado no Mercos pelo intermediário da EVO. Sem compra válida, o cadastro é recusado com uma mensagem que orienta a falar com o consultor.
+- **Confirmação por e-mail** obrigatória para todos. O link vale 48 horas; quem tenta entrar sem confirmar recebe a opção de reenviar.
+- **Validade:** 3 meses a partir do cadastro (configurável). Cada compra nova estende para 3 meses a partir da data do pedido, e nunca encurta o acesso.
+- **Renovação automática:** uma rotina de hora em hora consulta o Mercos para quem vence nos próximos dias ou venceu nos últimos 90 dias (uma vez por dia por pessoa). Quem estiver vencido também é verificado na hora do login, e a tela de acesso vencido tem o botão "Já fiz uma nova compra: verificar agora".
+- **Aviso de vencimento** por e-mail (padrão: 7 dias antes).
+- **Colaboradores:** e-mails `@evopharma.com.br` e `@lmglasers.com.br` (configurável) não passam pelo Mercos e precisam reconfirmar o e-mail a cada 6 meses.
+- **Proteção:** limite de tentativas de cadastro e de login por conexão, e nenhuma informação do Mercos é exibida na tela.
+- **Painel:** em Usuários, a coluna "Acesso EVO Connect" mostra a situação. No perfil de cada usuário dá para mudar a situação, a data de validade e o CPF/CNPJ, verificar compras no Mercos na hora, reenviar a confirmação e ver o histórico.
+
+### Configuração no servidor
+
+No `wp-config.php`:
+
+```php
+// Chave do intermediário do Mercos (quando ele passar a exigir).
+// Enviada como "Authorization: Bearer <chave>".
+define( 'EVO_MERCOS_API_KEY', '...' );
+
+// Opcional: outro endereço para o intermediário.
+// define( 'EVO_MERCOS_BASE_URL', 'https://repositorio.evopharma.com.br' );
+```
+
+Para os e-mails chegarem, configure SMTP (por exemplo com o plugin WP Mail SMTP ou o add-on de e-mail do Cloudways).
+
+Para a renovação rodar no horário certo mesmo sem visitas, no Cloudways ative o cron do servidor (**Application → Cron Job Management**) chamando `wp-cron.php` a cada 15 minutos e acrescente `define( 'DISABLE_WP_CRON', true );` no `wp-config.php`.
+
+### Aulas por público
 
 Quem tenta abrir uma aula de outro público vê uma mensagem amigável (HTTP 403). Os trilhos, a busca e os filtros nunca mostram o que o usuário não pode abrir.
 
-A plataforma exige login em todas as páginas (dá para desligar em Configurações). A validação pelo Mercos, a validade de 3 meses e o cadastro automático de colaboradores entram na etapa 2.
+## Destaques da home
+
+Em **EVO Connect → Destaques**, escolha até 10 aulas e arraste para definir a ordem. A caixa "Destaque" na tela de cada aula também adiciona ou remove. Com mais de uma aula, o topo da home vira um slider: troca sozinho (7 segundos, configurável, e pausa quando o mouse está em cima), tem setas, indicadores, botão de pausa e deslizar no celular. Cada pessoa vê só os destaques do seu público. Se a aula tiver imagem destacada (ou thumbnail do Panda), ela aparece à direita do slide.
 
 ## Elementor
 
@@ -73,11 +108,15 @@ O tema funciona com e sem Elementor:
 | Shortcode | O que mostra |
 |---|---|
 | `[evo_home]` | Destaque e todos os trilhos padrão |
-| `[evo_destaque]` | Só o destaque |
+| `[evo_destaque]` | Só o slider de destaques (ou `ids="12,34"` para escolher) |
 | `[evo_trilho tipo="novidades"]` | Um trilho. `tipo`: `novidades`, `populares`, `continuar`, `minha-lista`, `categoria`, `produto`, `regiao`, `formato` (com `termo="slug"`). Opcional: `titulo="..."`, `limite="12"` |
 | `[evo_catalogo]` | Busca, filtros e grade |
 | `[evo_aula]` | Página completa da aula (para um template "Single" de aulas no Elementor Pro) |
+| `[evo_login]` | Login e situação do acesso (vencido, reconfirmar) |
+| `[evo_cadastro]` | Primeiro acesso |
+| `[evo_perfil]` | Perfil: dados, senha, progresso, Minha lista |
 
+- Template de página **Tela de acesso (login e cadastro)**: painel azul da marca ao lado do formulário. Já vem aplicado nas páginas Entrar e Primeiro acesso.
 - **Elementor Pro (Theme Builder)**: cabeçalho, rodapé, single e arquivo criados no Theme Builder substituem os do tema automaticamente.
 - Template de página **Tela cheia (sem título)** para páginas que ocupam a largura toda.
 
@@ -99,16 +138,18 @@ Os dados ficam na tabela `wp_evo_progress` (usuário, aula, posição, duração
 
 ## Endpoints (REST)
 
-Todos sob `/wp-json/evo/v1/` e exigem login:
+Todos sob `/wp-json/evo/v1/`:
 
 - `GET aulas?q=&produto=&regiao=&formato=&categoria=&pagina=`: catálogo filtrado
 - `POST progresso` `{ aula, posicao, duracao, assistido }`
 - `POST minha-lista` `{ aula }`: adiciona ou remove
 
+Todos exigem acesso ativo (respondem 403 para quem está vencido).
+
 ## Etapas
 
-1. **Base** (esta versão): plugin, tema, aulas, taxonomias, tabela de aplicação, Panda, tempo assistido, catálogo, controle por público.
-2. **Usuários**: cadastro com validação no Mercos (via repositório EVO), validade de 3 meses com renovação automática por recompra, colaboradores automáticos por e-mail `@evopharma` / `@lmglasers` com confirmação, login próprio, página de perfil.
+1. **Base** (pronta): plugin, tema, aulas, taxonomias, tabela de aplicação, Panda, tempo assistido, catálogo, controle por público.
+2. **Usuários** (pronta): cadastro com validação no Mercos, validade com renovação automática por recompra, colaboradores por domínio de e-mail, login próprio, perfil. Também: slider de destaques.
 3. **Elementor**: widgets nativos (destaque, trilho, catálogo, aula).
 4. **Migração** do Connect atual e ajustes de desempenho.
 5. **Extras**: relatórios, certificados, trilhas de aprendizagem.

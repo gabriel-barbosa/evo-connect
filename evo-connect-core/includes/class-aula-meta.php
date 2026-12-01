@@ -104,8 +104,8 @@ class Aula_Meta {
 
 	public static function box_destaque( \WP_Post $post ): void {
 		?>
-		<label><input type="checkbox" name="evo_featured" value="1" <?php checked( (bool) evo_aula_meta( $post->ID, 'featured', false ) ); ?>> Mostrar no destaque da home</label>
-		<p class="description">O destaque mais recente aparece no topo da página inicial.</p>
+		<label><input type="checkbox" name="evo_featured" value="1" <?php checked( Featured::has( $post->ID ) ); ?>> Mostrar no slider da home</label>
+		<p class="description">Ordem e lista completa em <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . EVO_CPT_AULA . '&page=evo-connect-destaques' ) ); ?>">EVO Connect &gt; Destaques</a>.</p>
 		<?php
 	}
 
@@ -266,7 +266,7 @@ class Aula_Meta {
 			delete_post_meta( $post_id, '_evo_duration' );
 		}
 
-		update_post_meta( $post_id, '_evo_featured', empty( $_POST['evo_featured'] ) ? 0 : 1 );
+		Featured::toggle( $post_id, ! empty( $_POST['evo_featured'] ) && 'publish' === $post->post_status );
 
 		// Palestrantes.
 		$palestrantes = array_values( array_filter( array_map( 'absint', (array) ( $_POST['evo_palestrantes'] ?? array() ) ) ) );

@@ -4,7 +4,7 @@
  * Elementor enquanto os widgets nativos (etapa 3) não chegam.
  *
  *   [evo_home]                         Destaque + todos os trilhos padrão
- *   [evo_destaque]                     Só o destaque
+ *   [evo_destaque]                     Só o slider de destaques (ou ids="12,34")
  *   [evo_trilho tipo="novidades"]      Um trilho. tipo: novidades | populares | continuar | minha-lista |
  *                                      categoria | produto | regiao | formato (com termo="slug")
  *   [evo_catalogo]                     Busca + filtros + grade
@@ -19,7 +19,7 @@ class Shortcodes {
 
 	public static function init(): void {
 		add_shortcode( 'evo_home', fn() => self::wrap( Render::home() ) );
-		add_shortcode( 'evo_destaque', fn() => self::wrap( Render::hero() ) );
+		add_shortcode( 'evo_destaque', fn( $atts ) => self::wrap( Render::hero( array_filter( array_map( 'intval', explode( ',', (string) ( ( (array) $atts )['ids'] ?? '' ) ) ) ) ) ) );
 		add_shortcode( 'evo_catalogo', fn() => self::wrap( Render::catalog() ) );
 		add_shortcode( 'evo_trilho', array( __CLASS__, 'trilho' ) );
 		add_shortcode( 'evo_aula', array( __CLASS__, 'aula' ) );

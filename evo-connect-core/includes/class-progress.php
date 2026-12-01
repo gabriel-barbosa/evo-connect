@@ -23,7 +23,7 @@ class Progress {
 		register_rest_route( 'evo/v1', '/progresso', array(
 			'methods'             => 'POST',
 			'callback'            => array( __CLASS__, 'rest_save' ),
-			'permission_callback' => fn() => is_user_logged_in(),
+			'permission_callback' => fn() => Access::has_access(),
 			'args'                => array(
 				'aula'     => array( 'type' => 'integer', 'required' => true ),
 				'posicao'  => array( 'type' => 'number', 'required' => true ),
