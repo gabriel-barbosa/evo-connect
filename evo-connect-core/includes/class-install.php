@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Install {
 
-	const DB_VERSION = '3';
+	const DB_VERSION = '4';
 
 	/** Perfis de usuário da plataforma. */
 	public static function roles(): array {
@@ -51,6 +51,9 @@ class Install {
 		}
 		if ( version_compare( $current ?: '0', '3', '<' ) && $current ) {
 			add_action( 'init', array( __CLASS__, 'migrate_v3' ), 20 );
+		}
+		if ( version_compare( $current ?: '0', '4', '<' ) && $current ) {
+			add_action( 'init', array( __CLASS__, 'migrate_v4' ), 21 );
 		}
 		update_option( 'evo_connect_db_version', self::DB_VERSION );
 	}
@@ -158,82 +161,50 @@ class Install {
 	/**
 	 * Regiões do corpo para todo o portfólio (preenchedores faciais e corporais,
 	 * fios, bioestimulador, bioregeneradores, exossomos, drug delivery, toxina).
-	 * Grupos grandes com sub-regiões; tudo editável no painel.
-	 *
-	 * @return array<string,array{0:string,1:array<string,string>}> slug => [nome, filhos slug => nome]
+	 * Lista única, sem grupos; tudo editável no painel.
 	 */
-	public static function region_tree(): array {
+	public static function regions(): array {
 		return array(
-			'face'           => array( 'Face', array(
-				'full-face'         => 'Full face',
-				'hemiface'          => 'Hemiface',
-				'terco-superior'    => 'Terço superior',
-				'terco-medio'       => 'Terço médio',
-				'terco-inferior'    => 'Terço inferior',
-				'fronte'            => 'Fronte',
-				'glabela'           => 'Glabela',
-				'supercilios'       => 'Supercílios',
-				'temporas'          => 'Têmporas',
-				'regiao-orbital'    => 'Região orbital',
-				'malar-zigoma'      => 'Malar e zigoma',
-				'nariz'             => 'Nariz',
-				'sulco-nasolabial'  => 'Sulco nasolabial',
-				'labios-perioral'   => 'Lábios e região perioral',
-				'sulco-labiomentual'=> 'Sulco lábio-mentual',
-				'mento'             => 'Mento',
-				'mandibula'         => 'Mandíbula',
-				'submento'          => 'Submento',
-			) ),
-			'pescoco-colo'   => array( 'Pescoço e colo', array(
-				'cervical' => 'Cervical',
-				'colo'     => 'Colo',
-			) ),
-			'corpo'          => array( 'Corpo', array(
-				'abdomen'     => 'Abdômen',
-				'flancos'     => 'Flancos',
-				'bracos'      => 'Braços',
-				'maos'        => 'Mãos',
-				'gluteos'     => 'Glúteos',
-				'coxas'       => 'Coxas',
-				'joelhos'     => 'Joelhos',
-				'panturrilhas'=> 'Panturrilhas',
-				'peitoral'    => 'Peitoral',
-			) ),
-			'couro-cabeludo' => array( 'Couro cabeludo', array() ),
-			'regiao-intima'  => array( 'Região íntima', array() ),
+			'full-face'          => 'Full face',
+			'hemiface'           => 'Hemiface',
+			'terco-superior'     => 'Terço superior',
+			'terco-medio'        => 'Terço médio',
+			'terco-inferior'     => 'Terço inferior',
+			'fronte'             => 'Fronte',
+			'glabela'            => 'Glabela',
+			'supercilios'        => 'Supercílios',
+			'temporas'           => 'Têmporas',
+			'regiao-orbital'     => 'Região orbital',
+			'malar-zigoma'       => 'Malar e zigoma',
+			'nariz'              => 'Nariz',
+			'sulco-nasolabial'   => 'Sulco nasolabial',
+			'labios-perioral'    => 'Lábios e região perioral',
+			'sulco-labiomentual' => 'Sulco lábio-mentual',
+			'mento'              => 'Mento',
+			'mandibula'          => 'Mandíbula',
+			'submento'           => 'Submento',
+			'cervical'           => 'Cervical',
+			'colo'               => 'Colo',
+			'abdomen'            => 'Abdômen',
+			'flancos'            => 'Flancos',
+			'bracos'             => 'Braços',
+			'maos'               => 'Mãos',
+			'gluteos'            => 'Glúteos',
+			'coxas'              => 'Coxas',
+			'joelhos'            => 'Joelhos',
+			'panturrilhas'       => 'Panturrilhas',
+			'peitoral'           => 'Peitoral',
+			'couro-cabeludo'     => 'Couro cabeludo',
+			'regiao-intima'      => 'Região íntima',
 		);
 	}
 
-	/** Cria (ou reposiciona) as regiões padrão sem apagar as que já existem. */
 	public static function seed_regions(): void {
-		$order = 0;
-		foreach ( self::region_tree() as $slug => [ $name, $children ] ) {
-			$parent_id = self::ensure_term( EVO_TAX_REGIAO, $slug, $name, 0 );
-			if ( $parent_id && '' === get_term_meta( $parent_id, 'evo_ordem', true ) ) {
-				update_term_meta( $parent_id, 'evo_ordem', $order );
-			}
-			$order++;
-			$child_order = 0;
-			foreach ( $children as $c_slug => $c_name ) {
-				$id = self::ensure_term( EVO_TAX_REGIAO, $c_slug, $c_name, $parent_id );
-				if ( $id && '' === get_term_meta( $id, 'evo_ordem', true ) ) {
-					update_term_meta( $id, 'evo_ordem', $child_order );
-				}
-				$child_order++;
+		foreach ( self::regions() as $slug => $name ) {
+			if ( ! term_exists( $slug, EVO_TAX_REGIAO ) ) {
+				wp_insert_term( $name, EVO_TAX_REGIAO, array( 'slug' => $slug ) );
 			}
 		}
-	}
-
-	private static function ensure_term( string $taxonomy, string $slug, string $name, int $parent ): int {
-		$t = get_term_by( 'slug', $slug, $taxonomy );
-		if ( $t ) {
-			if ( $parent && ! $t->parent ) {
-				wp_update_term( $t->term_id, $taxonomy, array( 'parent' => $parent ) );
-			}
-			return (int) $t->term_id;
-		}
-		$r = wp_insert_term( $name, $taxonomy, array( 'slug' => $slug, 'parent' => $parent ) );
-		return is_wp_error( $r ) ? 0 : (int) $r['term_id'];
 	}
 
 	/** Termos iniciais. Todos podem ser editados ou removidos no painel. */
@@ -246,6 +217,7 @@ class Install {
 			),
 			EVO_TAX_FORMATO => array(
 				'protocolos' => 'Protocolos',
+				'aulas'      => 'Aulas',
 				'webinar'    => 'Webinar',
 				'eventos'    => 'Eventos',
 			),
@@ -315,6 +287,42 @@ class Install {
 			if ( $t && 0 === (int) $t->count ) {
 				wp_delete_term( $t->term_id, EVO_TAX_FORMATO );
 			}
+		}
+	}
+
+	/**
+	 * v4: regiões sem grupos (todas no primeiro nível); os grupos criados na
+	 * v0.3 (Face, Pescoço e colo, Corpo) saem. Novo formato "Aulas", que
+	 * recebe as antigas "Aula magna" e "Artigo comentado".
+	 */
+	public static function migrate_v4(): void {
+		self::seed_terms();
+
+		$terms = get_terms( array( 'taxonomy' => EVO_TAX_REGIAO, 'hide_empty' => false ) );
+		foreach ( is_array( $terms ) ? $terms : array() as $t ) {
+			if ( $t->parent ) {
+				wp_update_term( $t->term_id, EVO_TAX_REGIAO, array( 'parent' => 0 ) );
+			}
+			delete_term_meta( $t->term_id, 'evo_imagem' );
+			delete_term_meta( $t->term_id, 'evo_ordem' );
+		}
+		foreach ( array( 'face', 'pescoco-colo', 'corpo' ) as $slug ) {
+			$t = get_term_by( 'slug', $slug, EVO_TAX_REGIAO );
+			if ( $t ) {
+				wp_delete_term( $t->term_id, EVO_TAX_REGIAO );
+			}
+		}
+
+		$aulas = get_term_by( 'slug', 'aulas', EVO_TAX_FORMATO );
+		foreach ( array( 'aula-magna', 'artigo-comentado' ) as $old ) {
+			$t = get_term_by( 'slug', $old, EVO_TAX_FORMATO );
+			if ( ! $t || ! $aulas ) {
+				continue;
+			}
+			foreach ( (array) get_objects_in_term( $t->term_id, EVO_TAX_FORMATO ) as $obj ) {
+				wp_add_object_terms( (int) $obj, $aulas->term_id, EVO_TAX_FORMATO );
+			}
+			wp_delete_term( $t->term_id, EVO_TAX_FORMATO );
 		}
 	}
 }

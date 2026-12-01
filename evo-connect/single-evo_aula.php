@@ -10,7 +10,7 @@ get_header();
 
 if ( ! evo_theme_location( 'single' ) ) :
 	?>
-	<main class="evo-container evo-page evo-page--aula">
+	<main class="evo-page--aula">
 		<?php
 		while ( have_posts() ) :
 			the_post();

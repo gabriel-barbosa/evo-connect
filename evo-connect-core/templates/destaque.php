@@ -27,8 +27,7 @@ $total = count( $slides );
 						<p class="evo-hero-text"><?php echo esc_html( wp_trim_words( $aula['excerpt'], 40 ) ); ?></p>
 					<?php endif; ?>
 					<div class="evo-meta-row">
-						<?php if ( $aula['produto'] ) : ?><b><?php echo esc_html( $aula['produto'] ); ?></b><?php endif; ?>
-						<?php if ( $aula['regiao'] ) : ?><span><?php echo esc_html( $aula['regiao'] ); ?></span><?php endif; ?>
+						<?php echo EvoConnect\Render::chips( $aula['produtos'], $aula['regioes'], 3, 3 ); // phpcs:ignore ?>
 						<?php if ( $aula['formato'] || $aula['duration'] ) : ?><span><?php echo esc_html( trim( $aula['formato'] . ( $aula['formato'] && $aula['duration'] ? ' · ' : '' ) . $aula['duration'] ) ); ?></span><?php endif; ?>
 						<?php if ( $aula['refs'] ) : ?><span><?php echo esc_html( sprintf( _n( '%d referência', '%d referências', $aula['refs'], 'evo-connect' ), $aula['refs'] ) ); ?></span><?php endif; ?>
 					</div>

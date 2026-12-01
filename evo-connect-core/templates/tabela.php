@@ -10,6 +10,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $unit  = fn( string $u ) => '<span class="evo-unit">' . esc_html( $u ) . '</span>';
+$prod  = fn( array $r ) => '<span class="evo-prod-dot"' . ( $r['cor'] ? ' style="--evo-c:' . esc_attr( $r['cor'] ) . '"' : '' ) . '></span>' . esc_html( $r['produto'] );
 $lead  = 2 + ( $show['plano'] ? 1 : 0 ); // Colunas antes dos números no rodapé: região, (plano), produto.
 ?>
 <div class="evo-table-wrap">
@@ -30,7 +31,7 @@ $lead  = 2 + ( $show['plano'] ? 1 : 0 ); // Colunas antes dos números no rodap�
 				<tr>
 					<td class="reg"><?php echo esc_html( $r['regiao'] ?: '–' ); ?></td>
 					<?php if ( $show['plano'] ) : ?><td><?php echo esc_html( $r['plano'] ?: '–' ); ?></td><?php endif; ?>
-					<td class="prod"><?php echo esc_html( $r['produto'] ); ?></td>
+					<td class="prod"><?php echo $prod( $r ); // phpcs:ignore ?></td>
 					<?php if ( $show['diluicao'] ) : ?><td><?php echo esc_html( $r['diluicao'] ?: '–' ); ?></td><?php endif; ?>
 					<td class="n"><?php echo esc_html( evo_format_number( $r['esq'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
 					<td class="n"><?php echo esc_html( evo_format_number( $r['dir'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
@@ -42,7 +43,7 @@ $lead  = 2 + ( $show['plano'] ? 1 : 0 ); // Colunas antes dos números no rodap�
 			<?php foreach ( $totals as $i => $t ) : ?>
 				<tr>
 					<td class="lbl" colspan="<?php echo (int) ( $lead - 1 ); ?>"><?php echo 0 === $i ? esc_html__( 'Total por produto', 'evo-connect' ) : ''; ?></td>
-					<td class="prod"><?php echo esc_html( $t['produto'] ); ?></td>
+					<td class="prod"><?php echo $prod( $t ); // phpcs:ignore ?></td>
 					<?php if ( $show['diluicao'] ) : ?><td></td><?php endif; ?>
 					<td></td>
 					<td></td>

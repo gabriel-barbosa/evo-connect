@@ -24,9 +24,5 @@ defined( 'ABSPATH' ) || exit;
 		<?php endif; ?>
 	</span>
 	<span class="evo-card-title"><?php echo esc_html( $aula['title'] ); ?></span>
-	<span class="evo-card-sub">
-		<?php if ( $aula['produto'] ) : ?><em><?php echo esc_html( $aula['produto'] ); ?></em><?php endif; ?>
-		<?php if ( $aula['regiao'] ) : ?><span><?php echo esc_html( $aula['regiao'] ); ?></span><?php endif; ?>
-		<?php if ( $aula['refs'] ) : ?><span><?php echo esc_html( sprintf( _n( '%d ref.', '%d ref.', $aula['refs'], 'evo-connect' ), $aula['refs'] ) ); ?></span><?php endif; ?>
-	</span>
+	<?php echo EvoConnect\Render::chips( $aula['produtos'], $aula['regioes'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 </a>

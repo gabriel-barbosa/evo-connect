@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EVO Connect Core
  * Description:       Plataforma educacional EVO Connect: aulas em vídeo (Panda Video), taxonomias científicas, tabela de aplicação, tempo assistido, catálogo com busca e filtros.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            EVO Pharma
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EVO_CONNECT_VERSION', '0.3.0' );
+define( 'EVO_CONNECT_VERSION', '0.4.0' );
 define( 'EVO_CONNECT_FILE', __FILE__ );
 define( 'EVO_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EVO_CONNECT_URL', plugin_dir_url( __FILE__ ) );
@@ -36,7 +36,7 @@ require_once EVO_CONNECT_DIR . 'includes/class-mercos.php';
 require_once EVO_CONNECT_DIR . 'includes/class-membership.php';
 require_once EVO_CONNECT_DIR . 'includes/class-account.php';
 require_once EVO_CONNECT_DIR . 'includes/class-admin-users.php';
-require_once EVO_CONNECT_DIR . 'includes/class-regions.php';
+require_once EVO_CONNECT_DIR . 'includes/class-products.php';
 
 register_activation_hook( __FILE__, array( 'EvoConnect\\Install', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'EvoConnect\\Install', 'deactivate' ) );
@@ -60,5 +60,5 @@ add_action( 'plugins_loaded', function () {
 	EvoConnect\Membership::init();
 	EvoConnect\Account::init();
 	EvoConnect\Admin_Users::init();
-	EvoConnect\Regions::init();
+	EvoConnect\Products::init();
 } );

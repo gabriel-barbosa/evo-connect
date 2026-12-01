@@ -60,6 +60,7 @@ class Aula_Meta {
 	public static function add_boxes(): void {
 		add_meta_box( 'evo-video', 'Vídeo (Panda Video)', array( __CLASS__, 'box_video' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-tabela', 'Produtos e quantidades', array( __CLASS__, 'box_tabela' ), EVO_CPT_AULA, 'normal', 'high' );
+		add_meta_box( 'evo-procedimento', 'Procedimento técnico (opcional)', array( __CLASS__, 'box_procedimento' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-refs', 'Referências e materiais', array( __CLASS__, 'box_refs' ), EVO_CPT_AULA, 'normal', 'default' );
 		add_meta_box( 'evo-destaque', 'Destaque', array( __CLASS__, 'box_destaque' ), EVO_CPT_AULA, 'side', 'high' );
 	}
@@ -181,6 +182,22 @@ class Aula_Meta {
 		echo '</tr>';
 	}
 
+	public static function box_procedimento( \WP_Post $post ): void {
+		echo '<p class="description">Passo a passo do protocolo (preparação do paciente, técnica, pós-procedimento). Use listas numeradas e negrito para os subtítulos. Se ficar vazio, a seção não aparece na aula.</p>';
+		wp_editor(
+			(string) get_post_meta( $post->ID, '_evo_procedimento', true ),
+			'evo_procedimento',
+			array(
+				'textarea_name' => 'evo_procedimento',
+				'textarea_rows' => 12,
+				'media_buttons' => false,
+				'teeny'         => false,
+				'quicktags'     => array( 'buttons' => 'strong,em,ul,ol,li,link' ),
+				'tinymce'       => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo', 'toolbar2' => '', 'block_formats' => 'Parágrafo=p;Subtítulo=h3' ),
+			)
+		);
+	}
+
 	public static function box_refs( \WP_Post $post ): void {
 		$refs      = (string) get_post_meta( $post->ID, '_evo_referencias', true );
 		$materiais = array_filter( array_map( 'intval', (array) get_post_meta( $post->ID, '_evo_materiais', true ) ) );
@@ -241,6 +258,10 @@ class Aula_Meta {
 		}
 
 		Featured::toggle( $post_id, ! empty( $_POST['evo_featured'] ) && 'publish' === $post->post_status );
+
+		// Procedimento técnico (opcional).
+		$proc = wp_kses_post( wp_unslash( (string) ( $_POST['evo_procedimento'] ?? '' ) ) );
+		trim( wp_strip_all_tags( $proc ) ) ? update_post_meta( $post_id, '_evo_procedimento', $proc ) : delete_post_meta( $post_id, '_evo_procedimento' );
 
 		// Referências e materiais.
 		update_post_meta( $post_id, '_evo_referencias', sanitize_textarea_field( wp_unslash( (string) ( $_POST['evo_referencias'] ?? '' ) ) ) );

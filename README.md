@@ -44,19 +44,14 @@ Tudo fica no menu **EVO Connect** do painel:
 - **Aulas**: título, resumo, texto, imagem destacada (opcional) e:
   - **Vídeo (Panda Video)**: cole o código de incorporação, o link do player ou só o ID. O plugin identifica o vídeo, e a duração e a thumbnail vêm da API do Panda.
   - **Produtos e quantidades**: tabela com Região · Plano · Produto · Diluição · Esquerdo · Direito · Unidade. Região e plano são **texto livre** (com sugestões ao digitar), porque o nome anatômico usado numa aula nem sempre serve como categoria. As colunas **Plano** e **Diluição** são opcionais: ligue ou desligue por aula. A Diluição liga sozinha quando um produto EvoSculpt é escolhido. O total é calculado sozinho, os produtos usados também passam a valer nos filtros, e o texto da tabela entra na busca.
+  - **Procedimento técnico** (opcional): passo a passo com listas numeradas e subtítulos. Vazio, a seção não aparece.
   - **Referências e materiais**: uma referência por linha (DOIs e links viram links clicáveis) e PDFs da biblioteca de mídia.
-  - **Regiões do corpo** (caixa lateral): as regiões "macro" usadas nos filtros e na navegação por região.
+  - **Regiões do corpo** (caixa lateral): as regiões usadas nos filtros e nas etiquetas dos cards.
   - **Público**: Todos, Médicos ou HOF. Sem marcação, a aula vale para todos.
   - **Destaque**: coloca a aula no slider da home.
-- **Categorias, Produtos, Formatos**: listas editáveis, com subníveis (ex.: EvoFill → EvoFill Derm). Formatos padrão: Protocolos, Webinar e Eventos.
-- **Regiões do corpo**: pensadas para todo o portfólio, em grupos com sub-regiões:
-  - **Face**: Full face, Hemiface, Terço superior, Terço médio, Terço inferior, Fronte, Glabela, Supercílios, Têmporas, Região orbital, Malar e zigoma, Nariz, Sulco nasolabial, Lábios e região perioral, Sulco lábio-mentual, Mento, Mandíbula, Submento
-  - **Pescoço e colo**: Cervical, Colo
-  - **Corpo**: Abdômen, Flancos, Braços, Mãos, Glúteos, Coxas, Joelhos, Panturrilhas, Peitoral
-  - **Couro cabeludo**
-  - **Região íntima**
-
-  Cada região pode ter uma **imagem** (o círculo com a área destacada) e uma **ordem**. Filtrar por um grupo traz também as sub-regiões. Na home, "Navegue por região" mostra os grupos em abas e as sub-regiões em círculos, só com regiões que têm aulas visíveis para a pessoa.
+- **Categorias, Produtos, Formatos**: listas editáveis, com subníveis (ex.: EvoFill → EvoFill Derm). Formatos padrão: Protocolos, Aulas, Webinar e Eventos.
+- **Regiões do corpo**: lista única (sem grupos), pensada para todo o portfólio: Full face, Hemiface, Terço superior, Terço médio, Terço inferior, Fronte, Glabela, Supercílios, Têmporas, Região orbital, Malar e zigoma, Nariz, Sulco nasolabial, Lábios e região perioral, Sulco lábio-mentual, Mento, Mandíbula, Submento, Cervical, Colo, Abdômen, Flancos, Braços, Mãos, Glúteos, Coxas, Joelhos, Panturrilhas, Peitoral, Couro cabeludo, Região íntima.
+- **Cor do produto**: em **EVO Connect → Produtos**, cada produto tem uma cor (a da embalagem). Ela aparece na etiqueta do produto nos cards, no destaque, na página da aula e na tabela. Subprodutos sem cor usam a do produto pai.
 
 ## Usuários e acesso (etapa 2)
 
@@ -110,7 +105,7 @@ Em **EVO Connect → Destaques**, escolha até 10 aulas e arraste para definir a
 
 O tema funciona com e sem Elementor:
 
-- **Sem Elementor**: a página inicial já mostra destaque + trilhos, e a página da aula e o catálogo têm layout próprio.
+- **Sem Elementor**: a página inicial já mostra destaque + trilhos, e a página da aula (em "modo cinema": vídeo numa faixa escura do tamanho da tela, conteúdo abaixo e aulas relacionadas ao lado) e o catálogo têm layout próprio.
 - **Com Elementor**: monte qualquer página e use o widget **Shortcode** com:
 
 | Shortcode | O que mostra |
@@ -119,7 +114,6 @@ O tema funciona com e sem Elementor:
 | `[evo_destaque]` | Só o slider de destaques (ou `ids="12,34"` para escolher) |
 | `[evo_trilho tipo="novidades"]` | Um trilho. `tipo`: `novidades`, `populares`, `continuar`, `minha-lista`, `categoria`, `produto`, `regiao`, `formato` (com `termo="slug"`). Opcional: `titulo="..."`, `limite="12"` |
 | `[evo_catalogo]` | Busca, filtros e grade |
-| `[evo_regioes]` | Navegação por região (abas e círculos) |
 | `[evo_aula]` | Página completa da aula (para um template "Single" de aulas no Elementor Pro) |
 | `[evo_login]` | Login e situação do acesso (vencido, reconfirmar) |
 | `[evo_cadastro]` | Primeiro acesso |

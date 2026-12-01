@@ -241,37 +241,10 @@
 		restart();
 	}
 
-	/* ---------------- Navegação por região (abas) ---------------- */
-
-	function regionTabs(root) {
-		var tabs = root.querySelectorAll('[data-evo-region-tab]');
-		function select(tab) {
-			Array.prototype.forEach.call(tabs, function (t) {
-				var on = t === tab;
-				t.classList.toggle('is-active', on);
-				t.setAttribute('aria-selected', on ? 'true' : 'false');
-				t.tabIndex = on ? 0 : -1;
-				var panel = document.getElementById(t.getAttribute('aria-controls'));
-				if (panel) panel.hidden = !on;
-			});
-		}
-		Array.prototype.forEach.call(tabs, function (t, i) {
-			t.tabIndex = i === 0 ? 0 : -1;
-			t.addEventListener('click', function () { select(t); });
-			t.addEventListener('keydown', function (e) {
-				var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-				if (!n) return;
-				var next = tabs[(i + n + tabs.length) % tabs.length];
-				select(next); next.focus();
-			});
-		});
-	}
-
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-catalog]'), function (el) { new Catalog(el); });
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-molecules]'), molecules);
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-hero]'), heroSlider);
-		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-regions]'), regionTabs);
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

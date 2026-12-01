@@ -48,7 +48,7 @@ a { color: var(--evo-accent); }
 }
 .evo-site-main { flex: 1 0 auto; }
 .evo-page { padding-block: 32px 56px; }
-.evo-page--aula { padding-top: 24px; }
+.evo-page--aula { padding: 0; }
 .evo-page-title { margin: 0 0 8px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
 .evo-page-lead { margin: 0 0 12px; color: var(--evo-muted); max-width: 65ch; }
 .evo-entry-content { max-width: 75ch; line-height: 1.65; }

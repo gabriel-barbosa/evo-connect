@@ -51,8 +51,10 @@ class Render {
 			'thumb'     => self::thumb_html( $post_id ),
 			'duration'  => evo_format_duration( (int) evo_aula_meta( $post_id, 'duration', 0 ) ),
 			'formato'   => ( $formato && ! is_wp_error( $formato ) ) ? $formato[0]->name : '',
-			'produto'   => ( $produtos && ! is_wp_error( $produtos ) ) ? $produtos[0]->name : '',
-			'regiao'    => self::most_specific( $regioes ),
+			'produto'   => ( $produtos && ! is_wp_error( $produtos ) ) ? self::leaf_terms( $produtos )[0]->name : '',
+			'regiao'    => ( $regioes && ! is_wp_error( $regioes ) ) ? $regioes[0]->name : '',
+			'produtos'  => ( $produtos && ! is_wp_error( $produtos ) ) ? self::leaf_terms( $produtos ) : array(),
+			'regioes'   => ( $regioes && ! is_wp_error( $regioes ) ) ? wp_list_pluck( $regioes, 'name' ) : array(),
 			'refs'      => count( Aula_Meta::get_referencias( $post_id ) ),
 			'percent'   => $progress ? (int) $progress['percent'] : 0,
 			'completed' => $progress ? (bool) $progress['completed'] : false,
@@ -60,13 +62,40 @@ class Render {
 		);
 	}
 
-	/** Nome do termo mais específico (sub-região antes do grupo). */
-	private static function most_specific( $terms ): string {
-		if ( ! $terms || is_wp_error( $terms ) ) {
-			return '';
+	/**
+	 * Termos sem o "pai" quando o filho também está marcado
+	 * (EvoFill + EvoFill Derm vira só EvoFill Derm).
+	 *
+	 * @param \WP_Term[] $terms
+	 * @return \WP_Term[]
+	 */
+	public static function leaf_terms( array $terms ): array {
+		$parents = array_filter( wp_list_pluck( $terms, 'parent' ) );
+		$leaves  = array_values( array_filter( $terms, fn( $t ) => ! in_array( $t->term_id, $parents, true ) ) );
+		return $leaves ?: $terms;
+	}
+
+	/**
+	 * Etiquetas da aula: produtos coloridos e regiões.
+	 *
+	 * @param \WP_Term[] $produtos
+	 * @param string[]   $regioes
+	 */
+	public static function chips( array $produtos, array $regioes, int $max_prod = 2, int $max_reg = 2 ): string {
+		$out = '';
+		foreach ( array_slice( $produtos, 0, $max_prod ) as $t ) {
+			$out .= Products::chip( $t );
 		}
-		usort( $terms, fn( $a, $b ) => (int) ( 0 === $a->parent ) <=> (int) ( 0 === $b->parent ) );
-		return $terms[0]->name;
+		if ( count( $produtos ) > $max_prod ) {
+			$out .= sprintf( '<span class="evo-chip evo-chip--more" title="%s">+%d</span>', esc_attr( implode( ', ', wp_list_pluck( array_slice( $produtos, $max_prod ), 'name' ) ) ), count( $produtos ) - $max_prod );
+		}
+		foreach ( array_slice( $regioes, 0, $max_reg ) as $r ) {
+			$out .= '<span class="evo-chip evo-chip--reg">' . esc_html( $r ) . '</span>';
+		}
+		if ( count( $regioes ) > $max_reg ) {
+			$out .= sprintf( '<span class="evo-chip evo-chip--more" title="%s">+%d</span>', esc_attr( implode( ', ', array_slice( $regioes, $max_reg ) ) ), count( $regioes ) - $max_reg );
+		}
+		return $out ? '<span class="evo-chips">' . $out . '</span>' : '';
 	}
 
 	public static function card( int $post_id ): string {
@@ -203,7 +232,6 @@ class Render {
 		if ( $uid ) {
 			$out .= self::rail( __( 'Continue assistindo', 'evo-connect' ), Catalog::rail_ids( 'continuar' ) );
 		}
-		$out .= Regions::nav();
 		$out .= self::rail( __( 'Novidades', 'evo-connect' ), Catalog::rail_ids( 'novidades' ), Settings::catalog_url() );
 		$out .= self::rail(
 			__( 'Mais assistidas', 'evo-connect' ),
@@ -336,8 +364,10 @@ class Render {
 		foreach ( $rows as $r ) {
 			$total = (float) $r['esq'] + (float) $r['dir'];
 			$nome  = $produto( (int) $r['produto'] );
+			$cor   = (int) $r['produto'] ? Products::color( (int) $r['produto'] ) : '';
 			$key   = $nome . '|' . $r['unidade'];
 			$totals[ $key ] = array(
+				'cor'     => $cor,
 				'produto' => $nome,
 				'unidade' => $r['unidade'],
 				'total'   => ( $totals[ $key ]['total'] ?? 0 ) + $total,
@@ -347,6 +377,7 @@ class Render {
 				'regiao'   => is_numeric( $r['regiao'] ?? '' ) ? $produto( (int) $r['regiao'] ) : (string) ( $r['regiao'] ?? '' ),
 				'plano'    => (string) ( $r['plano'] ?? '' ),
 				'produto'  => $nome,
+				'cor'      => $cor,
 				'diluicao' => (string) ( $r['diluicao'] ?? '' ),
 				'esq'      => (float) $r['esq'],
 				'dir'      => (float) $r['dir'],
