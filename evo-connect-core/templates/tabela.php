@@ -10,7 +10,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $unit  = fn( string $u ) => '<span class="evo-unit">' . esc_html( $u ) . '</span>';
-$prod  = fn( array $r ) => '<span class="evo-prod-dot"' . ( $r['cor'] ? ' style="--evo-c:' . esc_attr( $r['cor'] ) . '"' : '' ) . '></span>' . esc_html( $r['produto'] );
+$prod  = fn( array $r ) => '<span class="evo-chip evo-chip--prod"' . ( $r['cor'] ? ' style="--evo-c:' . esc_attr( $r['cor'] ) . ';--evo-c-ink:' . esc_attr( EvoConnect\Products::ink( $r['cor'] ) ) . '"' : '' ) . '>' . esc_html( $r['produto'] ) . '</span>';
 $lead  = 2 + ( $show['plano'] ? 1 : 0 ); // Colunas antes dos números no rodapé: região, (plano), produto.
 ?>
 <div class="evo-table-wrap">

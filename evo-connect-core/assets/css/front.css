@@ -241,22 +241,16 @@
 /* Etiquetas (produto colorido, região) */
 .evo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .evo-chip {
-	--evo-c: var(--evo-accent);
 	display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px;
 	font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; color: var(--evo-fg);
 	background: var(--evo-surface-2); border: 1px solid transparent;
 }
-.evo-chip--prod {
-	background: color-mix(in srgb, var(--evo-c) 16%, var(--evo-surface));
-	border-color: color-mix(in srgb, var(--evo-c) 45%, transparent);
-}
-.evo-chip--prod i { width: 8px; height: 8px; border-radius: 50%; background: var(--evo-c); flex: none; }
+.evo-chip--prod { --evo-c: #7E9BD0; --evo-c-ink: #12203A; background: var(--evo-c); color: var(--evo-c-ink); border-color: transparent; }
 .evo-chip--reg { background: transparent; border-color: var(--evo-line); color: var(--evo-muted); }
 .evo-chip--more { background: transparent; border-color: var(--evo-line); color: var(--evo-muted); }
-a.evo-chip:hover { border-color: var(--evo-c); }
+a.evo-chip--prod:hover { filter: brightness(1.08); }
 a.evo-chip--reg:hover { border-color: var(--evo-brand); color: var(--evo-fg); }
 .evo-card .evo-chips { margin-top: -2px; }
-.evo-prod-dot { --evo-c: var(--evo-accent); display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--evo-c); margin-right: 8px; vertical-align: 1px; }
 .evo-hero .evo-meta-row { align-items: center; }
 
 /* Tabela de aplicação */

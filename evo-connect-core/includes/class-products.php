@@ -36,16 +36,35 @@ class Products {
 		return '';
 	}
 
+	/** Cor do texto (escuro ou branco) com melhor contraste sobre a cor de fundo. */
+	public static function ink( string $hex ): string {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) ) {
+			return '#12203A';
+		}
+		$lin = function ( int $c ): float {
+			$c /= 255;
+			return $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4;
+		};
+		$l     = 0.2126 * $lin( hexdec( substr( $hex, 0, 2 ) ) ) + 0.7152 * $lin( hexdec( substr( $hex, 2, 2 ) ) ) + 0.0722 * $lin( hexdec( substr( $hex, 4, 2 ) ) );
+		$white = 1.05 / ( $l + 0.05 );
+		$dark  = ( $l + 0.05 ) / ( 0.0137 + 0.05 ); // #12203A
+		return $white >= $dark ? '#FFFFFF' : '#12203A';
+	}
+
 	/**
-	 * Etiqueta colorida de produto.
+	 * Etiqueta de produto com fundo na cor da embalagem.
 	 */
 	public static function chip( \WP_Term $term, string $tag = 'span', string $href = '' ): string {
 		$color = self::color( $term );
-		$style = $color ? sprintf( ' style="--evo-c:%s"', esc_attr( $color ) ) : '';
+		$style = $color ? sprintf( ' style="--evo-c:%s;--evo-c-ink:%s"', esc_attr( $color ), esc_attr( self::ink( $color ) ) ) : '';
 		if ( 'a' === $tag && $href ) {
-			return sprintf( '<a class="evo-chip evo-chip--prod" href="%s"%s><i aria-hidden="true"></i>%s</a>', esc_url( $href ), $style, esc_html( $term->name ) );
+			return sprintf( '<a class="evo-chip evo-chip--prod" href="%s"%s>%s</a>', esc_url( $href ), $style, esc_html( $term->name ) );
 		}
-		return sprintf( '<span class="evo-chip evo-chip--prod"%s><i aria-hidden="true"></i>%s</span>', $style, esc_html( $term->name ) );
+		return sprintf( '<span class="evo-chip evo-chip--prod"%s>%s</span>', $style, esc_html( $term->name ) );
 	}
 
 	/* ---------------- Painel ---------------- */
