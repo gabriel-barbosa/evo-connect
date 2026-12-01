@@ -7,14 +7,13 @@ defined( 'ABSPATH' ) || exit;
 
 /** Tipo de conteúdo das aulas. */
 const EVO_CPT_AULA        = 'evo_aula';
-const EVO_CPT_PALESTRANTE = 'evo_palestrante';
 
 /** Taxonomias. */
 const EVO_TAX_CATEGORIA = 'evo_categoria';
 const EVO_TAX_PRODUTO   = 'evo_produto';
 const EVO_TAX_REGIAO    = 'evo_regiao';
 const EVO_TAX_FORMATO   = 'evo_formato';
-const EVO_TAX_PLANO     = 'evo_plano';
+const EVO_TAX_PLANO     = 'evo_plano'; // Desativada na v0.3 (plano virou texto livre); mantida para a migração.
 const EVO_TAX_PUBLICO   = 'evo_publico';
 
 /**

@@ -20,7 +20,7 @@ $active = array_filter( $filters );
 		<label class="evo-filter-search">
 			<?php echo evo_icon( 'search' ); // phpcs:ignore ?>
 			<span class="screen-reader-text"><?php esc_html_e( 'Buscar', 'evo-connect' ); ?></span>
-			<input type="search" name="q" id="evo-q" value="<?php echo esc_attr( $filters['q'] ); ?>" placeholder="<?php esc_attr_e( 'Buscar aula, produto, tema, palestrante…', 'evo-connect' ); ?>">
+			<input type="search" name="q" id="evo-q" value="<?php echo esc_attr( $filters['q'] ); ?>" placeholder="<?php esc_attr_e( 'Buscar aula, produto, região, tema…', 'evo-connect' ); ?>">
 		</label>
 		<?php foreach ( $options as $param => $opt ) : ?>
 			<?php if ( ! $opt['terms'] ) { continue; } ?>

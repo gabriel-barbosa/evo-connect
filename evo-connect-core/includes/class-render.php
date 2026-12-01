@@ -52,12 +52,21 @@ class Render {
 			'duration'  => evo_format_duration( (int) evo_aula_meta( $post_id, 'duration', 0 ) ),
 			'formato'   => ( $formato && ! is_wp_error( $formato ) ) ? $formato[0]->name : '',
 			'produto'   => ( $produtos && ! is_wp_error( $produtos ) ) ? $produtos[0]->name : '',
-			'regiao'    => ( $regioes && ! is_wp_error( $regioes ) ) ? $regioes[0]->name : '',
+			'regiao'    => self::most_specific( $regioes ),
 			'refs'      => count( Aula_Meta::get_referencias( $post_id ) ),
 			'percent'   => $progress ? (int) $progress['percent'] : 0,
 			'completed' => $progress ? (bool) $progress['completed'] : false,
 			'publico'   => wp_get_object_terms( $post_id, EVO_TAX_PUBLICO, array( 'fields' => 'slugs' ) ),
 		);
+	}
+
+	/** Nome do termo mais específico (sub-região antes do grupo). */
+	private static function most_specific( $terms ): string {
+		if ( ! $terms || is_wp_error( $terms ) ) {
+			return '';
+		}
+		usort( $terms, fn( $a, $b ) => (int) ( 0 === $a->parent ) <=> (int) ( 0 === $b->parent ) );
+		return $terms[0]->name;
 	}
 
 	public static function card( int $post_id ): string {
@@ -194,6 +203,7 @@ class Render {
 		if ( $uid ) {
 			$out .= self::rail( __( 'Continue assistindo', 'evo-connect' ), Catalog::rail_ids( 'continuar' ) );
 		}
+		$out .= Regions::nav();
 		$out .= self::rail( __( 'Novidades', 'evo-connect' ), Catalog::rail_ids( 'novidades' ), Settings::catalog_url() );
 		$out .= self::rail(
 			__( 'Mais assistidas', 'evo-connect' ),
@@ -316,32 +326,40 @@ class Render {
 		if ( ! $rows ) {
 			return '';
 		}
-		$name = function ( int $term_id ): string {
+		$cols    = Aula_Meta::tabela_cols( $aula_id );
+		$produto = function ( int $term_id ): string {
 			$t = $term_id ? get_term( $term_id ) : null;
 			return ( $t && ! is_wp_error( $t ) ) ? $t->name : '–';
 		};
 		$data   = array();
 		$totals = array();
 		foreach ( $rows as $r ) {
-			$total   = (float) $r['esq'] + (float) $r['dir'];
-			$produto = $name( (int) $r['produto'] );
-			$key     = $produto . '|' . $r['unidade'];
+			$total = (float) $r['esq'] + (float) $r['dir'];
+			$nome  = $produto( (int) $r['produto'] );
+			$key   = $nome . '|' . $r['unidade'];
 			$totals[ $key ] = array(
-				'produto' => $produto,
+				'produto' => $nome,
 				'unidade' => $r['unidade'],
 				'total'   => ( $totals[ $key ]['total'] ?? 0 ) + $total,
 			);
 			$data[] = array(
-				'regiao'  => $name( (int) $r['regiao'] ),
-				'plano'   => $name( (int) $r['plano'] ),
-				'produto' => $produto,
-				'esq'     => (float) $r['esq'],
-				'dir'     => (float) $r['dir'],
-				'total'   => $total,
-				'unidade' => $r['unidade'],
+				// Linhas antigas (v0.2) guardavam o ID do termo; as novas guardam texto.
+				'regiao'   => is_numeric( $r['regiao'] ?? '' ) ? $produto( (int) $r['regiao'] ) : (string) ( $r['regiao'] ?? '' ),
+				'plano'    => (string) ( $r['plano'] ?? '' ),
+				'produto'  => $nome,
+				'diluicao' => (string) ( $r['diluicao'] ?? '' ),
+				'esq'      => (float) $r['esq'],
+				'dir'      => (float) $r['dir'],
+				'total'    => $total,
+				'unidade'  => $r['unidade'],
 			);
 		}
-		return evo_template_html( 'tabela', array( 'rows' => $data, 'totals' => array_values( $totals ) ) );
+		// Coluna opcional só aparece se estiver ligada e tiver algum valor.
+		$show = array(
+			'plano'    => $cols['plano'] && array_filter( array_column( $data, 'plano' ) ),
+			'diluicao' => $cols['diluicao'] && array_filter( array_column( $data, 'diluicao' ) ),
+		);
+		return evo_template_html( 'tabela', array( 'rows' => $data, 'totals' => array_values( $totals ), 'show' => array_map( 'boolval', $show ) ) );
 	}
 
 	/** Referência com DOI e URLs clicáveis. */

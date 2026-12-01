@@ -1,7 +1,6 @@
 <?php
 /**
- * Campos da aula (vídeo, palestrantes, tabela de aplicação, referências,
- * materiais) e dos palestrantes.
+ * Campos da aula: vídeo, tabela de aplicação, referências e materiais.
  */
 
 namespace EvoConnect;
@@ -21,14 +20,13 @@ class Aula_Meta {
 		add_filter( 'use_block_editor_for_post_type', array( __CLASS__, 'classic_editor' ), 10, 2 );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_boxes' ) );
 		add_action( 'save_post_' . EVO_CPT_AULA, array( __CLASS__, 'save_aula' ), 10, 2 );
-		add_action( 'save_post_' . EVO_CPT_PALESTRANTE, array( __CLASS__, 'save_palestrante' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
 	}
 
 	/** Editor clássico nas aulas: formulário mais direto para cadastro. */
 	public static function classic_editor( bool $use, string $post_type ): bool {
-		return in_array( $post_type, array( EVO_CPT_AULA, EVO_CPT_PALESTRANTE ), true ) ? false : $use;
+		return EVO_CPT_AULA === $post_type ? false : $use;
 	}
 
 	public static function register_meta(): void {
@@ -63,9 +61,7 @@ class Aula_Meta {
 		add_meta_box( 'evo-video', 'Vídeo (Panda Video)', array( __CLASS__, 'box_video' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-tabela', 'Produtos e quantidades', array( __CLASS__, 'box_tabela' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-refs', 'Referências e materiais', array( __CLASS__, 'box_refs' ), EVO_CPT_AULA, 'normal', 'default' );
-		add_meta_box( 'evo-palestrantes', 'Palestrantes', array( __CLASS__, 'box_palestrantes' ), EVO_CPT_AULA, 'side', 'default' );
 		add_meta_box( 'evo-destaque', 'Destaque', array( __CLASS__, 'box_destaque' ), EVO_CPT_AULA, 'side', 'high' );
-		add_meta_box( 'evo-palestrante-dados', 'Dados do palestrante', array( __CLASS__, 'box_palestrante' ), EVO_CPT_PALESTRANTE, 'normal', 'high' );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -109,67 +105,64 @@ class Aula_Meta {
 		<?php
 	}
 
-	public static function box_palestrantes( \WP_Post $post ): void {
-		$selected = array_map( 'intval', (array) get_post_meta( $post->ID, '_evo_palestrantes', true ) );
-		$people   = get_posts( array( 'post_type' => EVO_CPT_PALESTRANTE, 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC', 'post_status' => 'publish' ) );
-		if ( ! $people ) {
-			printf( '<p>Nenhum palestrante cadastrado. <a href="%s">Adicionar palestrante</a></p>', esc_url( admin_url( 'post-new.php?post_type=' . EVO_CPT_PALESTRANTE ) ) );
-			return;
-		}
-		echo '<div class="evo-checklist">';
-		foreach ( $people as $p ) {
-			printf(
-				'<label><input type="checkbox" name="evo_palestrantes[]" value="%d" %s> %s</label>',
-				(int) $p->ID,
-				checked( in_array( $p->ID, $selected, true ), true, false ),
-				esc_html( $p->post_title )
-			);
-		}
-		echo '</div>';
+	/** Sugestões (não obrigatórias) para o campo de plano. */
+	public static function plano_sugestoes(): array {
+		return apply_filters( 'evo_connect_plano_sugestoes', array( 'Intradérmico', 'Subdérmico', 'Subcutâneo', 'Subcutâneo profundo', 'Supraperiosteal', 'Submucoso', 'Intramuscular', 'Retroinjeção em leque' ) );
+	}
+
+	/** Colunas opcionais da tabela desta aula. */
+	public static function tabela_cols( int $post_id ): array {
+		$cols = get_post_meta( $post_id, '_evo_tabela_cols', true );
+		return wp_parse_args( is_array( $cols ) ? $cols : array(), array( 'plano' => 1, 'diluicao' => 0 ) );
 	}
 
 	public static function box_tabela( \WP_Post $post ): void {
-		$rows = self::get_tabela( $post->ID );
-		$opts = array(
-			'regiao'  => self::term_options( EVO_TAX_REGIAO ),
-			'plano'   => self::term_options( EVO_TAX_PLANO ),
-			'produto' => self::term_options( EVO_TAX_PRODUTO ),
-		);
-		$missing = array_keys( array_filter( $opts, fn( $o ) => empty( $o ) ) );
+		$rows     = self::get_tabela( $post->ID );
+		$cols     = self::tabela_cols( $post->ID );
+		$produtos = self::term_options( EVO_TAX_PRODUTO );
+		$regioes  = get_terms( array( 'taxonomy' => EVO_TAX_REGIAO, 'hide_empty' => false, 'fields' => 'names' ) );
 		?>
-		<p class="description">Cada linha vira uma linha da tabela na página da aula. O total é calculado automaticamente. Os produtos e regiões usados aqui também passam a valer nos filtros do catálogo.</p>
-		<?php if ( $missing ) : ?>
-			<p class="notice notice-warning inline" style="padding:8px">Cadastre primeiro: <?php echo esc_html( implode( ', ', array_map( fn( $k ) => array( 'regiao' => 'Regiões do corpo', 'plano' => 'Planos de aplicação', 'produto' => 'Produtos' )[ $k ], $missing ) ) ); ?> (menu EVO Connect).</p>
+		<p class="description">Região e plano são texto livre: escreva do jeito que faz sentido para esta aula (ex.: "Sulco lacrimal", "Retroinjeção em leque"). Para os filtros do catálogo, marque as regiões na caixa <strong>Regiões do corpo</strong> ao lado. O total é calculado automaticamente.</p>
+		<?php if ( ! $produtos ) : ?>
+			<p class="notice notice-warning inline" style="padding:8px">Cadastre primeiro os Produtos (menu EVO Connect &gt; Produtos).</p>
 		<?php endif; ?>
-		<div class="evo-tabela-wrap"><table class="widefat evo-tabela-admin">
+		<p class="evo-tabela-cols">
+			<label><input type="checkbox" name="evo_tabela_cols[plano]" value="1" data-evo-col="plano" <?php checked( (bool) $cols['plano'] ); ?>> Usar coluna <strong>Plano de aplicação</strong></label>
+			<label><input type="checkbox" name="evo_tabela_cols[diluicao]" value="1" data-evo-col="diluicao" <?php checked( (bool) $cols['diluicao'] ); ?>> Usar coluna <strong>Diluição</strong></label>
+			<span class="description">A diluição é ligada automaticamente quando um produto EvoSculpt é escolhido.</span>
+		</p>
+		<div class="evo-tabela-wrap"><table class="widefat evo-tabela-admin<?php echo $cols['plano'] ? '' : ' no-plano'; ?><?php echo $cols['diluicao'] ? '' : ' no-diluicao'; ?>" id="evo-tabela-grid">
 			<thead><tr>
-				<th class="evo-col-handle"></th><th>Região</th><th>Plano</th><th>Produto</th><th>Esquerdo</th><th>Direito</th><th>Unidade</th><th>Total</th><th></th>
+				<th class="evo-col-handle"></th><th>Região</th><th class="evo-c-plano">Plano</th><th>Produto</th><th class="evo-c-diluicao">Diluição</th><th>Esquerdo</th><th>Direito</th><th>Unidade</th><th>Total</th><th></th>
 			</tr></thead>
 			<tbody id="evo-tabela-rows">
 				<?php
 				foreach ( $rows as $i => $row ) {
-					self::tabela_row( (string) $i, $row, $opts );
+					self::tabela_row( (string) $i, $row, $produtos );
 				}
 				?>
 			</tbody>
 		</table></div>
-		<script type="text/html" id="tmpl-evo-tabela-row"><?php self::tabela_row( '__i__', array(), $opts ); ?></script>
+		<datalist id="evo-dl-regiao"><?php foreach ( (array) $regioes as $r ) : ?><option value="<?php echo esc_attr( $r ); ?>"></option><?php endforeach; ?></datalist>
+		<datalist id="evo-dl-plano"><?php foreach ( self::plano_sugestoes() as $pl ) : ?><option value="<?php echo esc_attr( $pl ); ?>"></option><?php endforeach; ?></datalist>
+		<script type="text/html" id="tmpl-evo-tabela-row"><?php self::tabela_row( '__i__', array(), $produtos ); ?></script>
 		<p><button type="button" class="button" id="evo-tabela-add">Adicionar linha</button></p>
 		<?php
 	}
 
-	private static function tabela_row( string $i, array $row, array $opts ): void {
-		$row = wp_parse_args( $row, array( 'regiao' => 0, 'plano' => 0, 'produto' => 0, 'esq' => '', 'dir' => '', 'unidade' => 'mL' ) );
+	private static function tabela_row( string $i, array $row, array $produtos ): void {
+		$row = wp_parse_args( $row, array( 'regiao' => '', 'plano' => '', 'produto' => 0, 'diluicao' => '', 'esq' => '', 'dir' => '', 'unidade' => 'mL' ) );
 		$n   = 'evo_tabela[' . $i . ']';
 		echo '<tr class="evo-tabela-row">';
 		echo '<td class="evo-col-handle" title="Arrastar para reordenar">⋮⋮</td>';
-		foreach ( array( 'regiao', 'plano', 'produto' ) as $field ) {
-			printf( '<td><select name="%s[%s]"><option value="">Selecione</option>', esc_attr( $n ), esc_attr( $field ) );
-			foreach ( $opts[ $field ] as $id => $label ) {
-				printf( '<option value="%d" %s>%s</option>', (int) $id, selected( (int) $row[ $field ], (int) $id, false ), esc_html( $label ) );
-			}
-			echo '</select></td>';
+		printf( '<td><input type="text" class="evo-txt" list="evo-dl-regiao" name="%s[regiao]" value="%s" placeholder="Ex.: Sulco lacrimal"></td>', esc_attr( $n ), esc_attr( (string) $row['regiao'] ) );
+		printf( '<td class="evo-c-plano"><input type="text" class="evo-txt" list="evo-dl-plano" name="%s[plano]" value="%s" placeholder="Ex.: Intradérmico"></td>', esc_attr( $n ), esc_attr( (string) $row['plano'] ) );
+		printf( '<td><select name="%s[produto]" data-evo-produto><option value="">Selecione</option>', esc_attr( $n ) );
+		foreach ( $produtos as $id => $label ) {
+			printf( '<option value="%d" %s>%s</option>', (int) $id, selected( (int) $row['produto'], (int) $id, false ), esc_html( $label ) );
 		}
+		echo '</select></td>';
+		printf( '<td class="evo-c-diluicao"><input type="text" class="evo-txt evo-txt--sm" name="%s[diluicao]" value="%s" placeholder="Ex.: 1:1"></td>', esc_attr( $n ), esc_attr( (string) $row['diluicao'] ) );
 		foreach ( array( 'esq', 'dir' ) as $field ) {
 			printf(
 				'<td><input type="text" inputmode="decimal" class="evo-num" name="%s[%s]" value="%s"></td>',
@@ -205,25 +198,6 @@ class Aula_Meta {
 		</ul>
 		<p><button type="button" class="button" id="evo-materiais-add">Adicionar material</button></p>
 		<?php
-	}
-
-	public static function box_palestrante( \WP_Post $post ): void {
-		wp_nonce_field( 'evo_save_palestrante', self::NONCE );
-		$fields = array(
-			'registro'      => array( 'Registro profissional', 'CRM 000000/SP' ),
-			'especialidade' => array( 'Especialidade', 'Dermatologia' ),
-			'instituicao'   => array( 'Instituição', '' ),
-		);
-		echo '<p class="description">Use o campo de texto principal para a mini-bio e a imagem destacada para a foto.</p>';
-		foreach ( $fields as $key => [ $label, $ph ] ) {
-			printf(
-				'<p><label for="evo-p-%1$s"><strong>%2$s</strong></label><br><input type="text" class="widefat" id="evo-p-%1$s" name="evo_p[%1$s]" value="%3$s" placeholder="%4$s"></p>',
-				esc_attr( $key ),
-				esc_html( $label ),
-				esc_attr( (string) get_post_meta( $post->ID, '_evo_' . $key, true ) ),
-				esc_attr( $ph )
-			);
-		}
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -268,15 +242,6 @@ class Aula_Meta {
 
 		Featured::toggle( $post_id, ! empty( $_POST['evo_featured'] ) && 'publish' === $post->post_status );
 
-		// Palestrantes.
-		$palestrantes = array_values( array_filter( array_map( 'absint', (array) ( $_POST['evo_palestrantes'] ?? array() ) ) ) );
-		update_post_meta( $post_id, '_evo_palestrantes', $palestrantes );
-		// Cópia em linhas separadas para a busca por palestrante.
-		delete_post_meta( $post_id, '_evo_palestrante' );
-		foreach ( $palestrantes as $pid ) {
-			add_post_meta( $post_id, '_evo_palestrante', $pid );
-		}
-
 		// Referências e materiais.
 		update_post_meta( $post_id, '_evo_referencias', sanitize_textarea_field( wp_unslash( (string) ( $_POST['evo_referencias'] ?? '' ) ) ) );
 		$materiais = array_values( array_filter( array_map( 'absint', (array) ( $_POST['evo_materiais'] ?? array() ) ) ) );
@@ -289,29 +254,34 @@ class Aula_Meta {
 				continue;
 			}
 			$clean = array(
-				'regiao'  => absint( $row['regiao'] ?? 0 ),
-				'plano'   => absint( $row['plano'] ?? 0 ),
-				'produto' => absint( $row['produto'] ?? 0 ),
-				'esq'     => self::parse_number( (string) ( $row['esq'] ?? '' ) ),
-				'dir'     => self::parse_number( (string) ( $row['dir'] ?? '' ) ),
-				'unidade' => in_array( $row['unidade'] ?? '', self::units(), true ) ? $row['unidade'] : 'mL',
+				'regiao'   => sanitize_text_field( wp_unslash( (string) ( $row['regiao'] ?? '' ) ) ),
+				'plano'    => sanitize_text_field( wp_unslash( (string) ( $row['plano'] ?? '' ) ) ),
+				'produto'  => absint( $row['produto'] ?? 0 ),
+				'diluicao' => sanitize_text_field( wp_unslash( (string) ( $row['diluicao'] ?? '' ) ) ),
+				'esq'      => self::parse_number( (string) ( $row['esq'] ?? '' ) ),
+				'dir'      => self::parse_number( (string) ( $row['dir'] ?? '' ) ),
+				'unidade'  => in_array( $row['unidade'] ?? '', self::units(), true ) ? $row['unidade'] : 'mL',
 			);
-			if ( ! $clean['regiao'] && ! $clean['produto'] ) {
+			if ( '' === $clean['regiao'] && ! $clean['produto'] ) {
 				continue; // Linha vazia.
 			}
 			$rows[] = $clean;
 		}
 		update_post_meta( $post_id, '_evo_tabela', $rows );
+		$cols_in = (array) ( $_POST['evo_tabela_cols'] ?? array() );
+		update_post_meta( $post_id, '_evo_tabela_cols', array(
+			'plano'    => empty( $cols_in['plano'] ) ? 0 : 1,
+			'diluicao' => empty( $cols_in['diluicao'] ) ? 0 : 1,
+		) );
 
-		// Produtos e regiões da tabela também passam a valer nos filtros.
+		// Produtos da tabela também passam a valer nos filtros.
 		$produtos = array_filter( wp_list_pluck( $rows, 'produto' ) );
-		$regioes  = array_filter( wp_list_pluck( $rows, 'regiao' ) );
 		if ( $produtos ) {
 			wp_set_object_terms( $post_id, array_map( 'intval', $produtos ), EVO_TAX_PRODUTO, true );
 		}
-		if ( $regioes ) {
-			wp_set_object_terms( $post_id, array_map( 'intval', $regioes ), EVO_TAX_REGIAO, true );
-		}
+
+		// Texto da tabela entra na busca (regiões e planos escritos livremente).
+		update_post_meta( $post_id, '_evo_busca', implode( ' ', array_filter( array_merge( wp_list_pluck( $rows, 'regiao' ), wp_list_pluck( $rows, 'plano' ) ) ) ) );
 		// phpcs:enable
 
 		/**
@@ -323,17 +293,6 @@ class Aula_Meta {
 		do_action( 'evo_connect_aula_saved', $post_id, $video_changed );
 	}
 
-	public static function save_palestrante( int $post_id ): void {
-		if ( ! self::can_save( $post_id, 'evo_save_palestrante' ) ) {
-			return;
-		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$data = (array) ( $_POST['evo_p'] ?? array() );
-		foreach ( array( 'registro', 'especialidade', 'instituicao' ) as $key ) {
-			update_post_meta( $post_id, '_evo_' . $key, sanitize_text_field( wp_unslash( (string) ( $data[ $key ] ?? '' ) ) ) );
-		}
-	}
-
 	/* ------------------------------------------------------------------ */
 	/* Leitura                                                             */
 	/* ------------------------------------------------------------------ */
@@ -341,7 +300,7 @@ class Aula_Meta {
 	/**
 	 * Linhas da tabela de aplicação.
 	 *
-	 * @return array<int,array{regiao:int,plano:int,produto:int,esq:float,dir:float,unidade:string}>
+	 * @return array<int,array{regiao:string,plano:string,produto:int,diluicao:string,esq:float,dir:float,unidade:string}>
 	 */
 	public static function get_tabela( int $post_id ): array {
 		$rows = get_post_meta( $post_id, '_evo_tabela', true );

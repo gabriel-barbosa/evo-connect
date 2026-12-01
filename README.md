@@ -6,7 +6,7 @@ O projeto tem duas peças, e as duas precisam estar instaladas:
 
 | Pasta | O que é | Responsável por |
 |---|---|---|
-| `evo-connect-core/` | Plugin | Aulas, palestrantes, taxonomias, tabela de aplicação, Panda Video, tempo assistido, Minha lista, catálogo, busca, controle de acesso |
+| `evo-connect-core/` | Plugin | Aulas, taxonomias, tabela de aplicação, Panda Video, tempo assistido, Minha lista, catálogo, busca, controle de acesso |
 | `evo-connect/` | Tema | Visual: barra azul institucional, tema claro/escuro, página inicial, página da aula, catálogo, compatibilidade com Elementor |
 
 Com essa separação, trocar o visual no futuro não apaga nenhum conteúdo.
@@ -43,12 +43,20 @@ Tudo fica no menu **EVO Connect** do painel:
 
 - **Aulas**: título, resumo, texto, imagem destacada (opcional) e:
   - **Vídeo (Panda Video)**: cole o código de incorporação, o link do player ou só o ID. O plugin identifica o vídeo, e a duração e a thumbnail vêm da API do Panda.
-  - **Produtos e quantidades**: tabela com Região · Plano · Produto · Esquerdo · Direito · Unidade. O total é calculado sozinho. Produtos e regiões usados aqui também passam a valer nos filtros do catálogo.
+  - **Produtos e quantidades**: tabela com Região · Plano · Produto · Diluição · Esquerdo · Direito · Unidade. Região e plano são **texto livre** (com sugestões ao digitar), porque o nome anatômico usado numa aula nem sempre serve como categoria. As colunas **Plano** e **Diluição** são opcionais: ligue ou desligue por aula. A Diluição liga sozinha quando um produto EvoSculpt é escolhido. O total é calculado sozinho, os produtos usados também passam a valer nos filtros, e o texto da tabela entra na busca.
   - **Referências e materiais**: uma referência por linha (DOIs e links viram links clicáveis) e PDFs da biblioteca de mídia.
+  - **Regiões do corpo** (caixa lateral): as regiões "macro" usadas nos filtros e na navegação por região.
   - **Público**: Todos, Médicos ou HOF. Sem marcação, a aula vale para todos.
-  - **Destaque**: marca a aula para o topo da página inicial.
-- **Categorias, Produtos, Regiões do corpo, Formatos, Planos de aplicação**: listas editáveis, com subníveis (ex.: Face → Lábios; EvoFill → EvoFill Derm). Filtrar por "Face" traz também as aulas de "Lábios".
-- **Palestrantes**: nome, foto, mini-bio, registro profissional, especialidade e instituição.
+  - **Destaque**: coloca a aula no slider da home.
+- **Categorias, Produtos, Formatos**: listas editáveis, com subníveis (ex.: EvoFill → EvoFill Derm). Formatos padrão: Protocolos, Webinar e Eventos.
+- **Regiões do corpo**: pensadas para todo o portfólio, em grupos com sub-regiões:
+  - **Face**: Full face, Hemiface, Terço superior, Terço médio, Terço inferior, Fronte, Glabela, Supercílios, Têmporas, Região orbital, Malar e zigoma, Nariz, Sulco nasolabial, Lábios e região perioral, Sulco lábio-mentual, Mento, Mandíbula, Submento
+  - **Pescoço e colo**: Cervical, Colo
+  - **Corpo**: Abdômen, Flancos, Braços, Mãos, Glúteos, Coxas, Joelhos, Panturrilhas, Peitoral
+  - **Couro cabeludo**
+  - **Região íntima**
+
+  Cada região pode ter uma **imagem** (o círculo com a área destacada) e uma **ordem**. Filtrar por um grupo traz também as sub-regiões. Na home, "Navegue por região" mostra os grupos em abas e as sub-regiões em círculos, só com regiões que têm aulas visíveis para a pessoa.
 
 ## Usuários e acesso (etapa 2)
 
@@ -111,6 +119,7 @@ O tema funciona com e sem Elementor:
 | `[evo_destaque]` | Só o slider de destaques (ou `ids="12,34"` para escolher) |
 | `[evo_trilho tipo="novidades"]` | Um trilho. `tipo`: `novidades`, `populares`, `continuar`, `minha-lista`, `categoria`, `produto`, `regiao`, `formato` (com `termo="slug"`). Opcional: `titulo="..."`, `limite="12"` |
 | `[evo_catalogo]` | Busca, filtros e grade |
+| `[evo_regioes]` | Navegação por região (abas e círculos) |
 | `[evo_aula]` | Página completa da aula (para um template "Single" de aulas no Elementor Pro) |
 | `[evo_login]` | Login e situação do acesso (vencido, reconfirmar) |
 | `[evo_cadastro]` | Primeiro acesso |
@@ -149,7 +158,7 @@ Todos exigem acesso ativo (respondem 403 para quem está vencido).
 ## Etapas
 
 1. **Base** (pronta): plugin, tema, aulas, taxonomias, tabela de aplicação, Panda, tempo assistido, catálogo, controle por público.
-2. **Usuários** (pronta): cadastro com validação no Mercos, validade com renovação automática por recompra, colaboradores por domínio de e-mail, login próprio, perfil. Também: slider de destaques.
+2. **Usuários** (pronta, v0.3 com novas taxonomias e tabela flexível): cadastro com validação no Mercos, validade com renovação automática por recompra, colaboradores por domínio de e-mail, login próprio, perfil. Também: slider de destaques.
 3. **Elementor**: widgets nativos (destaque, trilho, catálogo, aula).
 4. **Migração** do Connect atual e ajustes de desempenho.
 5. **Extras**: relatórios, certificados, trilhas de aprendizagem.

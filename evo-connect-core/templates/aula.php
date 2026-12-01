@@ -1,7 +1,7 @@
 <?php
 /**
  * Página da aula: player, descrição, tabela de aplicação, referências,
- * materiais, palestrantes e aulas relacionadas.
+ * materiais e aulas relacionadas.
  *
  * @var int $aula_id
  */
@@ -16,7 +16,6 @@ $post_obj     = get_post( $aula_id );
 $duration     = (int) evo_aula_meta( $aula_id, 'duration', 0 );
 $refs         = Aula_Meta::get_referencias( $aula_id );
 $materiais    = array_filter( array_map( 'intval', (array) get_post_meta( $aula_id, '_evo_materiais', true ) ) );
-$palestrantes = array_filter( array_map( 'intval', (array) get_post_meta( $aula_id, '_evo_palestrantes', true ) ) );
 $tabela       = Render::tabela( $aula_id );
 $related      = Catalog::related_ids( $aula_id, 6 );
 $content      = apply_filters( 'the_content', $post_obj->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
@@ -96,26 +95,6 @@ $param_of    = array_flip( Catalog::params() );
 					<?php endforeach; ?>
 				</dl>
 			</section>
-
-			<?php if ( $palestrantes ) : ?>
-				<section>
-					<h2 class="evo-block-h"><?php echo esc_html( _n( 'Palestrante', 'Palestrantes', count( $palestrantes ), 'evo-connect' ) ); ?></h2>
-					<ul class="evo-people">
-						<?php foreach ( $palestrantes as $pid ) : ?>
-							<?php
-							if ( 'publish' !== get_post_status( $pid ) ) {
-								continue;
-							}
-							$sub = array_filter( array( get_post_meta( $pid, '_evo_especialidade', true ), get_post_meta( $pid, '_evo_registro', true ) ) );
-							?>
-							<li>
-								<span class="evo-avatar"><?php echo has_post_thumbnail( $pid ) ? get_the_post_thumbnail( $pid, 'thumbnail', array( 'alt' => '' ) ) : esc_html( mb_substr( get_the_title( $pid ), 0, 1 ) ); // phpcs:ignore ?></span>
-								<span><b><?php echo esc_html( get_the_title( $pid ) ); ?></b><?php if ( $sub ) : ?><small><?php echo esc_html( implode( ' · ', $sub ) ); ?></small><?php endif; ?></span>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-				</section>
-			<?php endif; ?>
 
 			<?php if ( $materiais ) : ?>
 				<section>

@@ -2,7 +2,7 @@
 .evo-tabela-admin th, .evo-tabela-admin td { vertical-align: middle; padding: 6px 8px; }
 .evo-tabela-wrap { overflow-x: auto; }
 .evo-tabela-admin { min-width: 760px; }
-.evo-tabela-admin select { width: 100%; max-width: 200px; }
+.evo-tabela-admin select { width: 100%; min-width: 150px; max-width: 220px; }
 .evo-tabela-admin .evo-num { width: 70px; text-align: right; }
 .evo-tabela-admin .evo-total { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .evo-col-handle { width: 18px; cursor: move; color: #8c8f94; text-align: center; user-select: none; }
@@ -19,3 +19,11 @@
 .evo-destaque-info small { color: #646970; }
 .evo-destaque-remove { color: #b32d2e !important; }
 .evo-destaques-add select { min-width: 360px; max-width: 100%; }
+
+.evo-tabela-cols { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.evo-tabela-admin.no-plano .evo-c-plano, .evo-tabela-admin.no-diluicao .evo-c-diluicao { display: none; }
+.evo-tabela-admin .evo-txt { width: 100%; min-width: 150px; }
+.evo-tabela-admin .evo-txt--sm { min-width: 80px; }
+.evo-term-img { display: flex; gap: 12px; align-items: center; }
+.evo-term-img img, .column-evo_img img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #f0f0f1; }
+.column-evo_img { width: 70px; }

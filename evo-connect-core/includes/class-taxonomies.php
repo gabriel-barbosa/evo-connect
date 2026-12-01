@@ -20,7 +20,6 @@ class Taxonomies {
 			EVO_TAX_PRODUTO   => array( 'Produtos', 'Produto', 'produto', true, true ),
 			EVO_TAX_REGIAO    => array( 'Regiões do corpo', 'Região do corpo', 'regiao', true, true ),
 			EVO_TAX_FORMATO   => array( 'Formatos', 'Formato', 'formato', true, true ),
-			EVO_TAX_PLANO     => array( 'Planos de aplicação', 'Plano de aplicação', 'plano', false, false ),
 			EVO_TAX_PUBLICO   => array( 'Públicos', 'Público', 'publico', true, false ),
 		);
 
@@ -44,8 +43,6 @@ class Taxonomies {
 				'show_admin_column' => in_array( $taxonomy, array( EVO_TAX_PRODUTO, EVO_TAX_CATEGORIA, EVO_TAX_PUBLICO ), true ),
 				'show_in_rest'      => true,
 				'rewrite'           => $public ? array( 'slug' => 'aulas/' . $slug, 'with_front' => false, 'hierarchical' => $hierarchical ) : false,
-				// O plano só é usado na tabela de aplicação; não precisa de caixa lateral.
-				'meta_box_cb'       => EVO_TAX_PLANO === $taxonomy ? false : null,
 			) );
 		}
 	}

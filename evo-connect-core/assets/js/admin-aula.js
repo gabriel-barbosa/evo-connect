@@ -29,18 +29,35 @@ jQuery(function ($) {
 
 	$rows.find('tr').each(function () { updateTotal($(this)); });
 
+	/* Colunas opcionais: plano e diluição. */
+	var $table = $('#evo-tabela-grid');
+	$('[data-evo-col]').on('change', function () {
+		$table.toggleClass('no-' + $(this).data('evo-col'), !this.checked);
+	});
+	// Produto EvoSculpt liga a coluna de diluição.
+	$rows.on('change', '[data-evo-produto]', function () {
+		var name = $(this).find('option:selected').text().toLowerCase();
+		var $dil = $('[data-evo-col="diluicao"]');
+		if (name.indexOf('sculpt') > -1 && !$dil.prop('checked')) {
+			$dil.prop('checked', true).trigger('change');
+			$(this).closest('tr').find('input[name$="[diluicao]"]').trigger('focus');
+		}
+	});
+
 	$('#evo-tabela-add').on('click', function () {
 		var $tr = $(tpl.replace(/__i__/g, 'n' + (counter++)));
-		// Copia região e plano da última linha para agilizar o preenchimento.
+		// Copia produto, unidade, plano e diluição da última linha para agilizar.
 		var $last = $rows.find('tr').last();
 		if ($last.length) {
-			['regiao', 'plano', 'unidade'].forEach(function (f) {
+			['produto', 'unidade'].forEach(function (f) {
 				$tr.find('select[name$="[' + f + ']"]').val($last.find('select[name$="[' + f + ']"]').val());
 			});
+			$tr.find('input[name$="[plano]"]').val($last.find('input[name$="[plano]"]').val());
+			$tr.find('input[name$="[diluicao]"]').val($last.find('input[name$="[diluicao]"]').val());
 		}
 		$rows.append($tr);
 		updateTotal($tr);
-		$tr.find('select').first().trigger('focus');
+		$tr.find('input[name$="[regiao]"]').trigger('focus');
 	});
 
 	$rows.on('click', '.evo-tabela-remove', function () {

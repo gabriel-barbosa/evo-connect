@@ -1,6 +1,6 @@
 <?php
 /**
- * Tipos de conteúdo: Aulas e Palestrantes.
+ * Tipo de conteúdo: Aulas.
  */
 
 namespace EvoConnect;
@@ -35,21 +35,6 @@ class Post_Types {
 			'menu_icon'     => 'dashicons-video-alt3',
 			'menu_position' => 5,
 			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
-			'show_in_rest'  => true,
-		) );
-
-		register_post_type( EVO_CPT_PALESTRANTE, array(
-			'labels'        => array(
-				'name'          => __( 'Palestrantes', 'evo-connect' ),
-				'singular_name' => __( 'Palestrante', 'evo-connect' ),
-				'add_new_item'  => __( 'Adicionar palestrante', 'evo-connect' ),
-				'edit_item'     => __( 'Editar palestrante', 'evo-connect' ),
-				'all_items'     => __( 'Palestrantes', 'evo-connect' ),
-			),
-			'public'        => true,
-			'show_in_menu'  => 'edit.php?post_type=' . EVO_CPT_AULA,
-			'rewrite'       => array( 'slug' => 'palestrante', 'with_front' => false ),
-			'supports'      => array( 'title', 'editor', 'thumbnail' ),
 			'show_in_rest'  => true,
 		) );
 	}

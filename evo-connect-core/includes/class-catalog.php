@@ -117,8 +117,8 @@ class Catalog {
 
 	/**
 	 * Busca ampla: cada palavra precisa aparecer no título/texto da aula,
-	 * no nome de um produto/região/formato/categoria da aula ou no nome
-	 * de um palestrante.
+	 * no nome de um produto/região/formato/categoria da aula ou no texto
+	 * da tabela de aplicação.
 	 *
 	 * @return int[]
 	 */
@@ -177,19 +177,10 @@ class Catalog {
 			$ids = array_merge( $ids, get_posts( $base + array( 'tax_query' => $tax_or ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 
-		// 3. Palestrantes.
-		$people = get_posts( array(
-			'post_type'      => EVO_CPT_PALESTRANTE,
-			's'              => $word,
-			'fields'         => 'ids',
-			'posts_per_page' => 50,
-			'no_found_rows'  => true,
-		) );
-		if ( $people ) {
-			$ids = array_merge( $ids, get_posts( $base + array(
-				'meta_query' => array( array( 'key' => '_evo_palestrante', 'value' => $people, 'compare' => 'IN' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
-			) ) );
-		}
+		// 3. Texto da tabela de aplicação (regiões e planos escritos livremente).
+		$ids = array_merge( $ids, get_posts( $base + array(
+			'meta_query' => array( array( 'key' => '_evo_busca', 'value' => $word, 'compare' => 'LIKE' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+		) ) );
 
 		return array_values( array_unique( array_map( 'intval', $ids ) ) );
 	}
