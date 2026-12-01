@@ -85,66 +85,116 @@ class Panda {
 	}
 
 	/**
-	 * Busca duração e thumbnail na API quando o vídeo muda.
+	 * Busca duração e thumbnail na API quando o vídeo muda ou quando a
+	 * duração ainda está vazia (assim, salvar a aula de novo tenta outra vez).
 	 */
 	public static function sync_metadata( int $post_id, bool $video_changed ): void {
-		if ( ! $video_changed ) {
+		$video_id = (string) evo_aula_meta( $post_id, 'panda_id' );
+		if ( ! $video_id ) {
+			delete_post_meta( $post_id, '_evo_panda_status' );
 			return;
 		}
-		$data = self::fetch_video( (string) evo_aula_meta( $post_id, 'panda_id' ) );
-		if ( ! $data ) {
+		if ( ! $video_changed && (int) evo_aula_meta( $post_id, 'duration', 0 ) > 0 ) {
 			return;
 		}
 
-		$length = (int) round( (float) ( $data['length'] ?? $data['duration'] ?? 0 ) );
+		$result = self::fetch_video( $video_id );
+		if ( is_string( $result ) ) {
+			update_post_meta( $post_id, '_evo_panda_status', $result );
+			return;
+		}
+
+		$length = (int) round( (float) ( $result['length'] ?? $result['duration'] ?? 0 ) );
 		if ( $length > 0 ) {
 			update_post_meta( $post_id, '_evo_duration', $length );
 		}
 
-		$thumb = (string) ( $data['thumbnail'] ?? $data['thumbnail_url'] ?? '' );
+		$thumb = (string) ( $result['thumbnail'] ?? $result['thumbnail_url'] ?? '' );
 		if ( $thumb && filter_var( $thumb, FILTER_VALIDATE_URL ) ) {
 			update_post_meta( $post_id, '_evo_thumb_url', esc_url_raw( $thumb ) );
 		}
 
-		if ( ! evo_aula_meta( $post_id, 'panda_host' ) && ! empty( $data['video_player'] ) ) {
-			$parsed = self::parse_input( (string) $data['video_player'] );
+		if ( ! evo_aula_meta( $post_id, 'panda_host' ) && ! empty( $result['video_player'] ) ) {
+			$parsed = self::parse_input( (string) $result['video_player'] );
 			if ( $parsed['host'] ) {
 				update_post_meta( $post_id, '_evo_panda_host', $parsed['host'] );
 			}
 		}
+
+		update_post_meta(
+			$post_id,
+			'_evo_panda_status',
+			$length > 0 ? 'ok' : 'O Panda respondeu, mas sem a duração (o vídeo ainda pode estar sendo processado). Salve a aula de novo mais tarde.'
+		);
 	}
 
 	/**
-	 * GET /videos/{id} na API do Panda. Retorna null se não houver chave ou em caso de erro.
+	 * Consulta o vídeo na API do Panda.
+	 *
+	 * O ID que vem do link do player é o ID público (external_id). A API
+	 * aceita esse ID em GET /videos/{id}?external_id; se falhar, tenta como ID interno.
+	 *
+	 * @return array|string Dados do vídeo ou mensagem de erro para o painel.
 	 */
-	public static function fetch_video( string $video_id ): ?array {
+	public static function fetch_video( string $video_id ) {
 		$key = (string) Settings::get( 'panda_api_key' );
-		if ( ! $key || ! $video_id ) {
-			return null;
+		if ( ! $key ) {
+			return 'Chave da API do Panda não configurada (EVO_PANDA_API_KEY no wp-config.php).';
+		}
+		if ( ! $video_id ) {
+			return 'Vídeo sem ID.';
 		}
 
-		$response = wp_remote_get(
-			self::API_BASE . '/videos/' . rawurlencode( $video_id ),
-			array(
-				'timeout' => 10,
-				'headers' => array(
-					'Authorization' => $key,
-					'Accept'        => 'application/json',
-				),
-			)
-		);
+		$base     = self::API_BASE . '/videos/' . rawurlencode( $video_id );
+		$attempts = array( $base . '?external_id', $base );
+		$last     = '';
 
-		if ( is_wp_error( $response ) ) {
-			self::log( 'Erro ao consultar o Panda: ' . $response->get_error_message() );
-			return null;
+		foreach ( $attempts as $url ) {
+			$response = wp_remote_get(
+				$url,
+				array(
+					'timeout' => 12,
+					'headers' => array(
+						'Authorization' => $key,
+						'Accept'        => 'application/json',
+					),
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				$last = 'Não foi possível conectar ao Panda: ' . $response->get_error_message();
+				self::log( $last );
+				continue;
+			}
+
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			if ( 200 === $code ) {
+				$json = json_decode( wp_remote_retrieve_body( $response ), true );
+				// Algumas respostas vêm dentro de "video" ou "data".
+				if ( is_array( $json ) ) {
+					foreach ( array( 'video', 'data' ) as $wrap ) {
+						if ( isset( $json[ $wrap ] ) && is_array( $json[ $wrap ] ) && ! isset( $json['length'] ) ) {
+							$json = $json[ $wrap ];
+						}
+					}
+					return $json;
+				}
+				$last = 'O Panda respondeu em um formato inesperado.';
+				continue;
+			}
+
+			if ( 401 === $code || 403 === $code ) {
+				// Chave errada: não adianta tentar de outro jeito.
+				$last = sprintf( 'O Panda recusou a chave da API (HTTP %d). Confira a EVO_PANDA_API_KEY.', $code );
+				self::log( $last );
+				break;
+			}
+
+			$last = sprintf( 'O Panda não encontrou o vídeo %s (HTTP %d).', $video_id, $code );
+			self::log( $last . ' URL: ' . $url );
 		}
-		$code = wp_remote_retrieve_response_code( $response );
-		if ( 200 !== $code ) {
-			self::log( sprintf( 'Panda respondeu HTTP %d para o vídeo %s', $code, $video_id ) );
-			return null;
-		}
-		$json = json_decode( wp_remote_retrieve_body( $response ), true );
-		return is_array( $json ) ? $json : null;
+
+		return $last ?: 'Erro desconhecido ao consultar o Panda.';
 	}
 
 	private static function log( string $msg ): void {

@@ -86,10 +86,18 @@ class Aula_Meta {
 		<?php if ( $id ) : ?>
 			<p class="evo-video-ok">ID do vídeo: <code><?php echo esc_html( $id ); ?></code><?php echo $embed ? '' : ' · <strong>Configure o domínio do player em EVO Connect &gt; Configurações.</strong>'; ?></p>
 		<?php endif; ?>
+		<?php
+		$status = (string) get_post_meta( $post->ID, '_evo_panda_status', true );
+		if ( $status && 'ok' !== $status ) :
+			?>
+			<p class="notice notice-warning inline evo-panda-status"><strong>Não foi possível buscar os dados no Panda.</strong> <?php echo esc_html( $status ); ?></p>
+		<?php elseif ( 'ok' === $status ) : ?>
+			<p class="evo-panda-ok">Duração e thumbnail buscadas no Panda.</p>
+		<?php endif; ?>
 		<p>
 			<label for="evo-duration"><strong>Duração</strong> (mm:ss ou h:mm:ss)</label><br>
 			<input type="text" id="evo-duration" name="evo_duration" value="<?php echo $duration ? esc_attr( evo_format_clock( $duration ) ) : ''; ?>" placeholder="Preenchida automaticamente" style="width:140px">
-			<span class="description">Preenchida pela API do Panda ou pelo player na primeira reprodução. Edite só se precisar corrigir.</span>
+			<span class="description">Preenchida pela API do Panda ao salvar. Se ficar vazia, salve de novo ou digite manualmente.</span>
 		</p>
 		<?php
 	}

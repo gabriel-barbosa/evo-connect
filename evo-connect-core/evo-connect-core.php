@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EVO Connect Core
  * Description:       Plataforma educacional EVO Connect: aulas em vídeo (Panda Video), taxonomias científicas, tabela de aplicação, tempo assistido, catálogo com busca e filtros.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            EVO Pharma
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EVO_CONNECT_VERSION', '0.1.0' );
+define( 'EVO_CONNECT_VERSION', '0.1.1' );
 define( 'EVO_CONNECT_FILE', __FILE__ );
 define( 'EVO_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EVO_CONNECT_URL', plugin_dir_url( __FILE__ ) );
