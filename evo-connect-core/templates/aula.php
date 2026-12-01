@@ -34,7 +34,7 @@ foreach ( array( EVO_TAX_FORMATO, EVO_TAX_CATEGORIA ) as $tax ) {
 }
 $regioes = get_the_terms( $aula_id, EVO_TAX_REGIAO );
 $regioes = ( $regioes && ! is_wp_error( $regioes ) ) ? $regioes : array();
-$meta    = array_filter( array( $data['duration'], get_the_date( 'M Y', $aula_id ) ) );
+$meta    = array_filter( array( $data['duration'] ) );
 ?>
 <article class="evo-aula" id="aula-<?php echo (int) $aula_id; ?>">
 	<div class="evo-theater">
