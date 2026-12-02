@@ -63,6 +63,7 @@ class Aula_Meta {
 		add_meta_box( 'evo-procedimento', 'Procedimento técnico (opcional)', array( __CLASS__, 'box_procedimento' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-refs', 'Referências e materiais', array( __CLASS__, 'box_refs' ), EVO_CPT_AULA, 'normal', 'default' );
 		add_meta_box( 'evo-destaque', 'Destaque', array( __CLASS__, 'box_destaque' ), EVO_CPT_AULA, 'side', 'high' );
+		add_meta_box( 'evo-chart', 'Chart do procedimento', array( __CLASS__, 'box_chart' ), EVO_CPT_AULA, 'side', 'default' );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -182,6 +183,22 @@ class Aula_Meta {
 		echo '</tr>';
 	}
 
+	public static function box_chart( \WP_Post $post ): void {
+		$id  = (int) get_post_meta( $post->ID, '_evo_chart', true );
+		$src = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+		?>
+		<div class="evo-chart-box" data-evo-chart>
+			<img src="<?php echo esc_url( (string) $src ); ?>" alt="" <?php echo $src ? '' : 'hidden'; ?>>
+			<input type="hidden" name="evo_chart" value="<?php echo $id ? (int) $id : ''; ?>">
+			<p>
+				<button type="button" class="button" data-evo-chart-pick><?php echo $src ? 'Trocar imagem' : 'Escolher imagem'; ?></button>
+				<button type="button" class="button-link evo-chart-remove" data-evo-chart-remove <?php echo $src ? '' : 'hidden'; ?>>Remover</button>
+			</p>
+			<p class="description">Imagem com a marcação do procedimento (vetores, pontos, áreas). Aparece na aula acima da tabela, com zoom ao clicar. Opcional.</p>
+		</div>
+		<?php
+	}
+
 	public static function box_procedimento( \WP_Post $post ): void {
 		echo '<p class="description">Passo a passo do protocolo (preparação do paciente, técnica, pós-procedimento). Use listas numeradas e negrito para os subtítulos. Se ficar vazio, a seção não aparece na aula.</p>';
 		wp_editor(
@@ -258,6 +275,10 @@ class Aula_Meta {
 		}
 
 		Featured::toggle( $post_id, ! empty( $_POST['evo_featured'] ) && 'publish' === $post->post_status );
+
+		// Chart do procedimento (opcional).
+		$chart = absint( $_POST['evo_chart'] ?? 0 );
+		$chart && wp_attachment_is_image( $chart ) ? update_post_meta( $post_id, '_evo_chart', $chart ) : delete_post_meta( $post_id, '_evo_chart' );
 
 		// Procedimento técnico (opcional).
 		$proc = wp_kses_post( wp_unslash( (string) ( $_POST['evo_procedimento'] ?? '' ) ) );

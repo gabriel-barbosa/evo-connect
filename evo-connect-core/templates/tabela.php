@@ -30,23 +30,23 @@ $lead  = 2 + ( $show['plano'] ? 1 : 0 ); // Colunas antes dos números no rodap�
 			<?php foreach ( $rows as $r ) : ?>
 				<tr>
 					<td class="reg"><?php echo esc_html( $r['regiao'] ?: '–' ); ?></td>
-					<?php if ( $show['plano'] ) : ?><td><?php echo esc_html( $r['plano'] ?: '–' ); ?></td><?php endif; ?>
+					<?php if ( $show['plano'] ) : ?><td class="opt<?php echo $r['plano'] ? '' : ' is-empty'; ?>" data-label="<?php esc_attr_e( 'Plano', 'evo-connect' ); ?>"><?php echo esc_html( $r['plano'] ?: '–' ); ?></td><?php endif; ?>
 					<td class="prod"><?php echo $prod( $r ); // phpcs:ignore ?></td>
-					<?php if ( $show['diluicao'] ) : ?><td><?php echo esc_html( $r['diluicao'] ?: '–' ); ?></td><?php endif; ?>
-					<td class="n"><?php echo esc_html( evo_format_number( $r['esq'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
-					<td class="n"><?php echo esc_html( evo_format_number( $r['dir'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
-					<td class="n tot"><?php echo esc_html( evo_format_number( $r['total'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
+					<?php if ( $show['diluicao'] ) : ?><td class="opt<?php echo $r['diluicao'] ? '' : ' is-empty'; ?>" data-label="<?php esc_attr_e( 'Diluição', 'evo-connect' ); ?>"><?php echo esc_html( $r['diluicao'] ?: '–' ); ?></td><?php endif; ?>
+					<td class="n" data-label="<?php esc_attr_e( 'Esquerdo', 'evo-connect' ); ?>"><?php echo esc_html( evo_format_number( $r['esq'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
+					<td class="n" data-label="<?php esc_attr_e( 'Direito', 'evo-connect' ); ?>"><?php echo esc_html( evo_format_number( $r['dir'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
+					<td class="n tot" data-label="<?php esc_attr_e( 'Total', 'evo-connect' ); ?>"><?php echo esc_html( evo_format_number( $r['total'] ) ) . $unit( $r['unidade'] ); // phpcs:ignore ?></td>
 				</tr>
 			<?php endforeach; ?>
 		</tbody>
 		<tfoot>
 			<?php foreach ( $totals as $i => $t ) : ?>
 				<tr>
-					<td class="lbl" colspan="<?php echo (int) ( $lead - 1 ); ?>"><?php echo 0 === $i ? esc_html__( 'Total por produto', 'evo-connect' ) : ''; ?></td>
+					<td class="lbl" data-first="<?php echo 0 === $i ? '1' : '0'; ?>" colspan="<?php echo (int) ( $lead - 1 ); ?>"><?php echo 0 === $i ? esc_html__( 'Total por produto', 'evo-connect' ) : ''; ?></td>
 					<td class="prod"><?php echo $prod( $t ); // phpcs:ignore ?></td>
-					<?php if ( $show['diluicao'] ) : ?><td></td><?php endif; ?>
-					<td></td>
-					<td></td>
+					<?php if ( $show['diluicao'] ) : ?><td class="gap"></td><?php endif; ?>
+					<td class="gap"></td>
+					<td class="gap"></td>
 					<td class="n tot"><?php echo esc_html( evo_format_number( $t['total'] ) ) . $unit( $t['unidade'] ); // phpcs:ignore ?></td>
 				</tr>
 			<?php endforeach; ?>

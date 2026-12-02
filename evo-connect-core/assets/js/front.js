@@ -241,6 +241,21 @@
 		restart();
 	}
 
+	/* ---------------- Zoom do chart do procedimento ---------------- */
+
+	document.addEventListener('click', function (e) {
+		var open = e.target.closest('[data-evo-zoom]');
+		var dlg = document.querySelector('[data-evo-zoom-dialog]');
+		if (open && dlg && dlg.showModal) {
+			var img = dlg.querySelector('img');
+			img.src = open.getAttribute('data-evo-zoom');
+			img.alt = (open.querySelector('img') || {}).alt || '';
+			dlg.showModal();
+			return;
+		}
+		if (dlg && dlg.open && (e.target.closest('[data-evo-zoom-close]') || e.target === dlg)) dlg.close();
+	});
+
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-catalog]'), function (el) { new Catalog(el); });
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-molecules]'), molecules);

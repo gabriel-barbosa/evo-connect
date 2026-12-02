@@ -394,3 +394,64 @@ a.evo-chip--reg:hover { border-color: var(--evo-brand); color: var(--evo-fg); }
 .evo-card-box { background: var(--evo-surface); border: 1px solid var(--evo-line); border-radius: var(--evo-r-lg); padding: 22px; display: grid; gap: 14px; }
 .evo-card-box .evo-block-h { margin: 0; }
 .evo-card-box .evo-btn { justify-self: start; }
+
+/* ------------------------------------------------------------------ */
+/* Chart do procedimento + zoom                                        */
+/* ------------------------------------------------------------------ */
+.evo-chart { margin: 0; }
+.evo-chart-open {
+	position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--evo-line); border-radius: var(--evo-r-md);
+	background: #fff; overflow: hidden; cursor: zoom-in;
+}
+.evo-chart-open:focus-visible { outline: 2px solid var(--evo-accent); outline-offset: 2px; }
+.evo-chart-img { display: block; width: 100%; height: auto; max-height: 640px; object-fit: contain; margin: 0 auto; }
+.evo-chart-hint {
+	position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+	border-radius: 999px; background: rgba(14, 19, 27, .72); color: #fff; font: 600 12px var(--evo-font);
+}
+.evo-zoom { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+.evo-zoom::backdrop { background: rgba(5, 8, 12, .88); }
+.evo-zoom[open] { display: grid; place-items: center; }
+.evo-zoom img {
+	max-width: calc(100vw - 32px); max-height: calc(100vh - 96px); width: auto; height: auto; background: #fff; border-radius: 10px;
+	cursor: zoom-out;
+}
+.evo-zoom-close {
+	position: fixed; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+	width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #14213A; display: grid; place-items: center; cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabela de aplicação no celular: cada linha vira um cartão           */
+/* ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+	.evo-table-wrap { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+	.evo-apl { min-width: 0; display: block; font-size: 14px; }
+	.evo-apl thead { display: none; }
+	.evo-apl tbody, .evo-apl tfoot { display: grid; gap: 10px; }
+	.evo-apl tbody tr {
+		display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px;
+		padding: 14px; border: 1px solid var(--evo-line); border-radius: var(--evo-r-md); background: var(--evo-surface);
+	}
+	.evo-apl tbody td, .evo-apl tbody tr:nth-child(even) td { display: block; padding: 0; border: 0; background: transparent; }
+	.evo-apl tbody td.reg { grid-column: 1 / -1; font-size: 15px; font-weight: 700; }
+	.evo-apl tbody td.prod { grid-column: 1 / -1; white-space: normal; }
+	.evo-apl tbody td.opt { grid-column: 1 / -1; color: var(--evo-fg); }
+	.evo-apl tbody td.opt.is-empty { display: none; }
+	.evo-apl tbody td.opt::before { content: attr(data-label) ": "; color: var(--evo-muted); font-weight: 600; }
+	.evo-apl tbody td.n {
+		text-align: left; padding-top: 10px; border-top: 1px solid var(--evo-line); font-size: 16px; font-weight: 600;
+	}
+	.evo-apl tbody td.n::before {
+		content: attr(data-label); display: block; margin-bottom: 2px;
+		font: 500 10.5px/1.4 var(--evo-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--evo-muted);
+	}
+	.evo-apl tbody td.tot { font-weight: 800; }
+	.evo-apl tfoot { margin-top: 6px; padding: 12px 14px; gap: 8px; border-radius: var(--evo-r-md); background: var(--evo-surface-2); }
+	.evo-apl tfoot tr { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+	.evo-apl tfoot td { display: block; padding: 0; border: 0; background: transparent; }
+	.evo-apl tfoot td.gap { display: none; }
+	.evo-apl tfoot td.lbl { display: none; }
+	.evo-apl tfoot tr:first-child { flex-wrap: wrap; }
+	.evo-apl tfoot tr:first-child td.lbl { display: block; flex: 0 0 100%; }
+}

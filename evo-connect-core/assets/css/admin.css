@@ -26,3 +26,7 @@
 .evo-tabela-admin .evo-txt--sm { min-width: 80px; }
 .column-evo_cor { width: 60px; }
 .evo-swatch { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); vertical-align: middle; }
+
+.evo-chart-box img { width: 100%; height: auto; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7; display: block; margin-bottom: 4px; }
+.evo-chart-box img[hidden] { display: none; }
+.evo-chart-remove { color: #b32d2e !important; margin-left: 8px; }

@@ -95,4 +95,30 @@ jQuery(function ($) {
 	$('#evo-materiais').on('click', '.evo-material-remove', function () {
 		$(this).closest('li').remove();
 	});
+
+	/* Chart do procedimento */
+	var chartFrame;
+	var $chart = $('[data-evo-chart]');
+	$chart.on('click', '[data-evo-chart-pick]', function (e) {
+		e.preventDefault();
+		if (!chartFrame) {
+			chartFrame = wp.media({ title: 'Chart do procedimento', button: { text: 'Usar imagem' }, library: { type: 'image' }, multiple: false });
+			chartFrame.on('select', function () {
+				var a = chartFrame.state().get('selection').first().toJSON();
+				var url = a.sizes && a.sizes.medium ? a.sizes.medium.url : a.url;
+				$chart.find('input').val(a.id);
+				$chart.find('img').attr('src', url).prop('hidden', false);
+				$chart.find('[data-evo-chart-remove]').prop('hidden', false);
+				$chart.find('[data-evo-chart-pick]').text('Trocar imagem');
+			});
+		}
+		chartFrame.open();
+	});
+	$chart.on('click', '[data-evo-chart-remove]', function (e) {
+		e.preventDefault();
+		$chart.find('input').val('');
+		$chart.find('img').prop('hidden', true);
+		$(this).prop('hidden', true);
+		$chart.find('[data-evo-chart-pick]').text('Escolher imagem');
+	});
 });

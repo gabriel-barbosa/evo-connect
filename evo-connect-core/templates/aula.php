@@ -19,6 +19,8 @@ $refs        = Aula_Meta::get_referencias( $aula_id );
 $materiais   = array_filter( array_map( 'intval', (array) get_post_meta( $aula_id, '_evo_materiais', true ) ) );
 $tabela      = Render::tabela( $aula_id );
 $procedimento= (string) get_post_meta( $aula_id, '_evo_procedimento', true );
+$chart_id    = (int) get_post_meta( $aula_id, '_evo_chart', true );
+$chart_id    = $chart_id && wp_attachment_is_image( $chart_id ) ? $chart_id : 0;
 $related     = Catalog::related_ids( $aula_id, 8 );
 $content     = apply_filters( 'the_content', $post_obj->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 $catalog_url = EvoConnect\Settings::catalog_url();
@@ -75,6 +77,18 @@ $meta    = array_filter( array( $data['duration'] ) );
 					<div class="evo-aula-content"><?php echo $content; // phpcs:ignore ?></div>
 				<?php elseif ( has_excerpt( $aula_id ) ) : ?>
 					<div class="evo-aula-content"><p><?php echo esc_html( get_the_excerpt( $aula_id ) ); ?></p></div>
+				<?php endif; ?>
+
+				<?php if ( $chart_id ) : ?>
+					<section class="evo-section">
+						<h2 class="evo-block-h"><?php esc_html_e( 'Chart do procedimento', 'evo-connect' ); ?></h2>
+						<figure class="evo-chart">
+							<button type="button" class="evo-chart-open" data-evo-zoom="<?php echo esc_url( (string) wp_get_attachment_image_url( $chart_id, 'full' ) ); ?>" aria-label="<?php esc_attr_e( 'Ampliar o chart do procedimento', 'evo-connect' ); ?>">
+								<?php echo wp_get_attachment_image( $chart_id, 'large', false, array( 'class' => 'evo-chart-img', 'alt' => esc_attr( sprintf( __( 'Chart do procedimento: %s', 'evo-connect' ), get_the_title( $aula_id ) ) ), 'loading' => 'lazy' ) ); ?>
+								<span class="evo-chart-hint"><?php echo evo_icon( 'search', 14 ); // phpcs:ignore ?><?php esc_html_e( 'Clique para ampliar', 'evo-connect' ); ?></span>
+							</button>
+						</figure>
+					</section>
 				<?php endif; ?>
 
 				<?php if ( $tabela ) : ?>
@@ -146,3 +160,7 @@ $meta    = array_filter( array( $data['duration'] ) );
 		</div>
 	</div>
 </article>
+<dialog class="evo-zoom" data-evo-zoom-dialog aria-label="<?php esc_attr_e( 'Chart do procedimento ampliado', 'evo-connect' ); ?>">
+	<button type="button" class="evo-zoom-close" data-evo-zoom-close aria-label="<?php esc_attr_e( 'Fechar', 'evo-connect' ); ?>"><?php echo evo_icon( 'x', 20 ); // phpcs:ignore ?></button>
+	<img src="" alt="">
+</dialog>
