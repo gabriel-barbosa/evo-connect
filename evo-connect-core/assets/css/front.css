@@ -266,6 +266,7 @@ a.evo-chip--reg:hover { border-color: var(--evo-brand); color: var(--evo-fg); }
 .evo-apl .reg { font-weight: 600; }
 .evo-apl .prod { color: var(--evo-accent); font-weight: 600; white-space: nowrap; }
 .evo-apl .tot { font-weight: 800; }
+.evo-apl td.unica { text-align: center; }
 .evo-apl tfoot td { padding: 10px 12px; border: 0; border-top: 2px solid var(--evo-line); font-weight: 700; background: var(--evo-surface-2); }
 .evo-apl tfoot .lbl { font: 500 11px/1.4 var(--evo-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--evo-muted); }
 .evo-unit { color: var(--evo-muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
@@ -447,6 +448,7 @@ a.evo-chip--reg:hover { border-color: var(--evo-brand); color: var(--evo-fg); }
 		font: 500 10.5px/1.4 var(--evo-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--evo-muted);
 	}
 	.evo-apl tbody td.tot { font-weight: 800; }
+	.evo-apl tbody td.unica { grid-column: span 2; text-align: left; }
 	.evo-apl tfoot { margin-top: 6px; padding: 12px 14px; gap: 8px; border-radius: var(--evo-r-md); background: var(--evo-surface-2); }
 	.evo-apl tfoot tr { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 	.evo-apl tfoot td { display: block; padding: 0; border: 0; background: transparent; }

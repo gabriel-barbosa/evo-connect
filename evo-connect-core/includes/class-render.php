@@ -362,7 +362,8 @@ class Render {
 		$data   = array();
 		$totals = array();
 		foreach ( $rows as $r ) {
-			$total = (float) $r['esq'] + (float) $r['dir'];
+			$unica = ! empty( $r['unica'] );
+			$total = (float) $r['esq'] + ( $unica ? 0 : (float) $r['dir'] );
 			$nome  = $produto( (int) $r['produto'] );
 			$cor   = (int) $r['produto'] ? Products::color( (int) $r['produto'] ) : '';
 			$key   = $nome . '|' . $r['unidade'];
@@ -379,6 +380,7 @@ class Render {
 				'produto'  => $nome,
 				'cor'      => $cor,
 				'diluicao' => (string) ( $r['diluicao'] ?? '' ),
+				'unica'    => $unica,
 				'esq'      => (float) $r['esq'],
 				'dir'      => (float) $r['dir'],
 				'total'    => $total,

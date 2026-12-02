@@ -135,7 +135,7 @@ class Aula_Meta {
 		</p>
 		<div class="evo-tabela-wrap"><table class="widefat evo-tabela-admin<?php echo $cols['plano'] ? '' : ' no-plano'; ?><?php echo $cols['diluicao'] ? '' : ' no-diluicao'; ?>" id="evo-tabela-grid">
 			<thead><tr>
-				<th class="evo-col-handle"></th><th>Região</th><th class="evo-c-plano">Plano</th><th>Produto</th><th class="evo-c-diluicao">Diluição</th><th>Esquerdo</th><th>Direito</th><th>Unidade</th><th>Total</th><th></th>
+				<th class="evo-col-handle"></th><th>Região</th><th class="evo-c-plano">Plano</th><th>Produto</th><th class="evo-c-diluicao">Diluição</th><th>Esquerdo <span class="evo-th-note">(ou quantidade)</span></th><th>Direito</th><th>Unidade</th><th>Total</th><th></th>
 			</tr></thead>
 			<tbody id="evo-tabela-rows">
 				<?php
@@ -153,9 +153,9 @@ class Aula_Meta {
 	}
 
 	private static function tabela_row( string $i, array $row, array $produtos ): void {
-		$row = wp_parse_args( $row, array( 'regiao' => '', 'plano' => '', 'produto' => 0, 'diluicao' => '', 'esq' => '', 'dir' => '', 'unidade' => 'mL' ) );
+		$row = wp_parse_args( $row, array( 'regiao' => '', 'plano' => '', 'produto' => 0, 'diluicao' => '', 'esq' => '', 'dir' => '', 'unidade' => 'mL', 'unica' => 0 ) );
 		$n   = 'evo_tabela[' . $i . ']';
-		echo '<tr class="evo-tabela-row">';
+		printf( '<tr class="evo-tabela-row%s">', $row['unica'] ? ' is-unica' : '' );
 		echo '<td class="evo-col-handle" title="Arrastar para reordenar">⋮⋮</td>';
 		printf( '<td><input type="text" class="evo-txt" list="evo-dl-regiao" name="%s[regiao]" value="%s" placeholder="Ex.: Sulco lacrimal"></td>', esc_attr( $n ), esc_attr( (string) $row['regiao'] ) );
 		printf( '<td class="evo-c-plano"><input type="text" class="evo-txt" list="evo-dl-plano" name="%s[plano]" value="%s" placeholder="Ex.: Intradérmico"></td>', esc_attr( $n ), esc_attr( (string) $row['plano'] ) );
@@ -165,14 +165,14 @@ class Aula_Meta {
 		}
 		echo '</select></td>';
 		printf( '<td class="evo-c-diluicao"><input type="text" class="evo-txt evo-txt--sm" name="%s[diluicao]" value="%s" placeholder="Ex.: 1:1"></td>', esc_attr( $n ), esc_attr( (string) $row['diluicao'] ) );
-		foreach ( array( 'esq', 'dir' ) as $field ) {
-			printf(
-				'<td><input type="text" inputmode="decimal" class="evo-num" name="%s[%s]" value="%s"></td>',
-				esc_attr( $n ),
-				esc_attr( $field ),
-				'' === $row[ $field ] ? '' : esc_attr( evo_format_number( (float) $row[ $field ] ) )
-			);
-		}
+		$fmt = fn( $v ) => '' === $v ? '' : esc_attr( evo_format_number( (float) $v ) );
+		printf(
+			'<td class="evo-c-esq"><input type="text" inputmode="decimal" class="evo-num" name="%1$s[esq]" value="%2$s" data-evo-qtd><label class="evo-unica" title="Para regiões sem lado direito e esquerdo (ex.: prócero, mento)"><input type="checkbox" name="%1$s[unica]" value="1" data-evo-unica %3$s> Sem lado</label></td>',
+			esc_attr( $n ),
+			$fmt( $row['esq'] ),
+			checked( (bool) $row['unica'], true, false )
+		);
+		printf( '<td class="evo-c-dir"><input type="text" inputmode="decimal" class="evo-num" name="%s[dir]" value="%s"><span class="evo-unica-note">área única</span></td>', esc_attr( $n ), $fmt( $row['dir'] ) );
 		printf( '<td><select name="%s[unidade]">', esc_attr( $n ) );
 		foreach ( self::units() as $u ) {
 			printf( '<option %s>%s</option>', selected( $row['unidade'], $u, false ), esc_html( $u ) );
@@ -300,8 +300,10 @@ class Aula_Meta {
 				'plano'    => sanitize_text_field( wp_unslash( (string) ( $row['plano'] ?? '' ) ) ),
 				'produto'  => absint( $row['produto'] ?? 0 ),
 				'diluicao' => sanitize_text_field( wp_unslash( (string) ( $row['diluicao'] ?? '' ) ) ),
+				'unica'    => empty( $row['unica'] ) ? 0 : 1,
 				'esq'      => self::parse_number( (string) ( $row['esq'] ?? '' ) ),
-				'dir'      => self::parse_number( (string) ( $row['dir'] ?? '' ) ),
+				// Área única (sem lado): a quantidade fica toda em "esq".
+				'dir'      => empty( $row['unica'] ) ? self::parse_number( (string) ( $row['dir'] ?? '' ) ) : 0.0,
 				'unidade'  => in_array( $row['unidade'] ?? '', self::units(), true ) ? $row['unidade'] : 'mL',
 			);
 			if ( '' === $clean['regiao'] && ! $clean['produto'] ) {
@@ -342,7 +344,7 @@ class Aula_Meta {
 	/**
 	 * Linhas da tabela de aplicação.
 	 *
-	 * @return array<int,array{regiao:string,plano:string,produto:int,diluicao:string,esq:float,dir:float,unidade:string}>
+	 * @return array<int,array{regiao:string,plano:string,produto:int,diluicao:string,esq:float,dir:float,unidade:string,unica?:int}>
 	 */
 	public static function get_tabela( int $post_id ): array {
 		$rows = get_post_meta( $post_id, '_evo_tabela', true );

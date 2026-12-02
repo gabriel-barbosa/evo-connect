@@ -30,3 +30,10 @@
 .evo-chart-box img { width: 100%; height: auto; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7; display: block; margin-bottom: 4px; }
 .evo-chart-box img[hidden] { display: none; }
 .evo-chart-remove { color: #b32d2e !important; margin-left: 8px; }
+
+.evo-unica { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: #50575e; white-space: nowrap; }
+.evo-unica input { margin: 0; }
+.evo-unica-note { display: none; font-size: 12px; color: #8c8f94; font-style: italic; }
+.evo-tabela-row.is-unica .evo-c-dir input { display: none; }
+.evo-tabela-row.is-unica .evo-unica-note { display: inline; }
+.evo-th-note { font-weight: 400; color: #8c8f94; }

@@ -22,7 +22,8 @@ jQuery(function ($) {
 
 	function updateTotal($tr) {
 		var esq = num($tr.find('input[name$="[esq]"]').val());
-		var dir = num($tr.find('input[name$="[dir]"]').val());
+		var unica = $tr.find('[data-evo-unica]').prop('checked');
+		var dir = unica ? 0 : num($tr.find('input[name$="[dir]"]').val());
 		var unit = $tr.find('select[name$="[unidade]"]').val();
 		$tr.find('.evo-total').text(esq || dir ? fmt(esq + dir) + ' ' + unit : '–');
 	}
@@ -62,6 +63,13 @@ jQuery(function ($) {
 
 	$rows.on('click', '.evo-tabela-remove', function () {
 		$(this).closest('tr').remove();
+	});
+
+	// Região sem lado: uma quantidade só.
+	$rows.on('change', '[data-evo-unica]', function () {
+		var $tr = $(this).closest('tr');
+		$tr.toggleClass('is-unica', this.checked);
+		$tr.find('[data-evo-qtd]').trigger('focus');
 	});
 
 	$rows.on('input change', 'input, select', function () {
