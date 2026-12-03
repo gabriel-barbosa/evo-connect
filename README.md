@@ -98,6 +98,30 @@ Para a renovação rodar no horário certo mesmo sem visitas, no Cloudways ative
 
 Quem tenta abrir uma aula de outro público vê uma mensagem amigável (HTTP 403). Os trilhos, a busca e os filtros nunca mostram o que o usuário não pode abrir.
 
+## Página inicial
+
+Em **EVO Connect → Página inicial**, escolha e ordene as linhas que aparecem abaixo do slider de destaques. Cada linha pode ser:
+
+- automática: Continue assistindo, Novidades, Mais assistidas, Minha lista, Séries, ou uma linha para cada categoria;
+- de um conteúdo específico: uma categoria, um produto, uma região, um formato ou uma série.
+
+Cada linha aceita um título próprio e um limite de aulas. Linhas sem aulas para a pessoa não aparecem. "Voltar ao padrão" restaura a configuração inicial.
+
+## Etiqueta "Novo"
+
+Aulas publicadas nos últimos 30 dias (configurável em Configurações) ganham a etiqueta **Novo** nos cards da busca, do catálogo e das linhas da home, menos na linha "Novidades", onde seria repetitiva.
+
+## Séries
+
+Uma série agrupa aulas em sequência (ex.: as gravações de um evento, um curso em módulos). A aula continua sendo uma aula normal, com formato, produto, região e categoria; a série só agrupa e dá a ordem.
+
+- **EVO Connect → Séries**: nome, descrição e capa (imagem 16:9; sem capa, usa a da primeira aula).
+- Na tela da aula, caixa **Série**: escolha a série e o número do episódio (sem número, segue a data de publicação).
+- **Página da série** (`/aulas/serie/nome-da-serie`): capa, descrição, total de aulas e de tempo, progresso da pessoa, botão "Começar a série" ou "Continuar: episódio N" e a lista de episódios.
+- **Na aula**: "Série X · Episódio 2 de 8" no topo, botão "Próximo episódio" e a lista de episódios logo abaixo do vídeo.
+- **Na home**: linha "Séries" com cards em pilha; ou uma linha com os episódios de uma série específica.
+- Cards de aulas que fazem parte de série mostram "Nome da série · Ep. N".
+
 ## Destaques da home
 
 Em **EVO Connect → Destaques**, escolha até 10 aulas e arraste para definir a ordem. A caixa "Destaque" na tela de cada aula também adiciona ou remove. Com mais de uma aula, o topo da home vira um slider: troca sozinho (7 segundos, configurável, e pausa quando o mouse está em cima), tem setas, indicadores, botão de pausa e deslizar no celular. Cada pessoa vê só os destaques do seu público. Se a aula tiver imagem destacada (ou thumbnail do Panda), ela aparece à direita do slide.
@@ -115,6 +139,7 @@ O tema funciona com e sem Elementor:
 | `[evo_destaque]` | Só o slider de destaques (ou `ids="12,34"` para escolher) |
 | `[evo_trilho tipo="novidades"]` | Um trilho. `tipo`: `novidades`, `populares`, `continuar`, `minha-lista`, `categoria`, `produto`, `regiao`, `formato` (com `termo="slug"`). Opcional: `titulo="..."`, `limite="12"` |
 | `[evo_catalogo]` | Busca, filtros e grade |
+| `[evo_series]` | Linha de séries (`titulo="..."`, `limite="12"`) |
 | `[evo_aula]` | Página completa da aula (para um template "Single" de aulas no Elementor Pro) |
 | `[evo_login]` | Login e situação do acesso (vencido, reconfirmar) |
 | `[evo_cadastro]` | Primeiro acesso |

@@ -59,6 +59,8 @@ class Render {
 			'percent'   => $progress ? (int) $progress['percent'] : 0,
 			'completed' => $progress ? (bool) $progress['completed'] : false,
 			'publico'   => wp_get_object_terms( $post_id, EVO_TAX_PUBLICO, array( 'fields' => 'slugs' ) ),
+			'is_new'    => self::is_new( $post_id ),
+			'serie'     => Series::of( $post_id ),
 		);
 	}
 
@@ -98,8 +100,17 @@ class Render {
 		return $out ? '<span class="evo-chips">' . $out . '</span>' : '';
 	}
 
-	public static function card( int $post_id ): string {
-		return evo_template_html( 'card', array( 'aula' => self::card_data( $post_id ) ) );
+	/** Publicada há menos de N dias (Configurações > Etiqueta "Novo"). */
+	public static function is_new( int $post_id ): bool {
+		$ts = (int) get_post_time( 'U', true, $post_id );
+		return $ts && ( time() - $ts ) < (int) Settings::get( 'new_days' ) * DAY_IN_SECONDS;
+	}
+
+	/**
+	 * @param bool $show_new Mostrar a etiqueta "Novo" (a linha Novidades não mostra).
+	 */
+	public static function card( int $post_id, bool $show_new = true ): string {
+		return evo_template_html( 'card', array( 'aula' => self::card_data( $post_id ), 'show_new' => $show_new ) );
 	}
 
 	/**
@@ -164,13 +175,13 @@ class Render {
 	/* Trilho, destaque, grade                                             */
 	/* ------------------------------------------------------------------ */
 
-	public static function rail( string $title, array $ids, string $more_url = '', string $note = '' ): string {
+	public static function rail( string $title, array $ids, string $more_url = '', string $note = '', bool $show_new = true ): string {
 		if ( ! $ids ) {
 			return '';
 		}
 		$cards = '';
 		foreach ( $ids as $id ) {
-			$cards .= self::card( (int) $id );
+			$cards .= self::card( (int) $id, $show_new );
 		}
 		$count = count( $ids );
 		$note  = $note ?: sprintf( _n( '%d aula', '%d aulas', $count, 'evo-connect' ), $count );
@@ -223,36 +234,11 @@ class Render {
 		return (string) evo_aula_meta( $post_id, 'thumb_url' );
 	}
 
-	/** Composição padrão da home. */
+	/** Home: destaque + linhas configuradas em EVO Connect > Página inicial. */
 	public static function home(): string {
 		$out  = '<h1 class="screen-reader-text">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>';
 		$out .= self::hero();
-		$out .= '<div class="evo-rails">';
-		$uid  = get_current_user_id();
-		if ( $uid ) {
-			$out .= self::rail( __( 'Continue assistindo', 'evo-connect' ), Catalog::rail_ids( 'continuar' ) );
-		}
-		$out .= self::rail( __( 'Novidades', 'evo-connect' ), Catalog::rail_ids( 'novidades' ), Settings::catalog_url() );
-		$out .= self::rail(
-			__( 'Mais assistidas', 'evo-connect' ),
-			Catalog::rail_ids( 'populares' ),
-			'',
-			sprintf( __( 'últimos %d dias', 'evo-connect' ), (int) Settings::get( 'popular_days' ) )
-		);
-		if ( $uid ) {
-			$out .= self::rail( __( 'Minha lista', 'evo-connect' ), Catalog::rail_ids( 'minha-lista' ) );
-		}
-		$cats = get_terms( array( 'taxonomy' => EVO_TAX_CATEGORIA, 'parent' => 0, 'hide_empty' => true, 'orderby' => 'term_order' ) );
-		if ( $cats && ! is_wp_error( $cats ) ) {
-			foreach ( $cats as $cat ) {
-				$out .= self::rail(
-					$cat->name,
-					Catalog::rail_ids( 'categoria', $cat->slug ),
-					add_query_arg( 'categoria', $cat->slug, Settings::catalog_url() )
-				);
-			}
-		}
-		$out .= '</div>';
+		$out .= '<div class="evo-rails">' . Home_Rows::render() . '</div>';
 		return $out;
 	}
 

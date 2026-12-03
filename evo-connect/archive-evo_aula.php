@@ -7,9 +7,17 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
+$term = get_queried_object();
+
+// Página de série: capa, descrição e episódios.
+if ( $term instanceof WP_Term && defined( 'EVO_TAX_SERIE' ) && EVO_TAX_SERIE === $term->taxonomy && ! evo_theme_location( 'archive' ) ) {
+	echo '<main class="evo-page--aula">' . EvoConnect\Series::page( $term ) . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	get_footer();
+	return;
+}
+
 if ( ! evo_theme_location( 'archive' ) ) :
 	$preset = array();
-	$term   = get_queried_object();
 	if ( $term instanceof WP_Term ) {
 		$param = array_search( $term->taxonomy, EvoConnect\Catalog::params(), true );
 		if ( $param ) {

@@ -21,6 +21,7 @@ class Settings {
 			'complete_percent'   => 90,
 			'popular_days'       => 30,
 			'hero_autoplay'      => 7,
+			'new_days'           => 30,
 			// Etapa 2: cadastro e acesso.
 			'register_page'      => 0,
 			'profile_page'       => 0,
@@ -106,6 +107,7 @@ class Settings {
 			'complete_percent'  => min( 100, max( 50, absint( $input['complete_percent'] ?? 90 ) ) ),
 			'popular_days'      => min( 365, max( 7, absint( $input['popular_days'] ?? 30 ) ) ),
 			'hero_autoplay'     => min( 30, absint( $input['hero_autoplay'] ?? 7 ) ),
+			'new_days'          => min( 180, max( 1, absint( $input['new_days'] ?? 30 ) ) ),
 			'register_page'     => absint( $input['register_page'] ?? 0 ),
 			'profile_page'      => absint( $input['profile_page'] ?? 0 ),
 			'privacy_page'      => absint( $input['privacy_page'] ?? 0 ),
@@ -235,6 +237,11 @@ class Settings {
 						<th scope="row"><label for="evo-autoplay">Destaques da home</label></th>
 						<td><input type="number" id="evo-autoplay" min="0" max="30" name="<?php echo esc_attr( $name ); ?>[hero_autoplay]" value="<?php echo esc_attr( $o['hero_autoplay'] ); ?>" class="small-text"> segundos por slide (0 = não troca sozinho)
 							<p class="description">Escolha e ordene os destaques em <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . EVO_CPT_AULA . '&page=evo-connect-destaques' ) ); ?>">EVO Connect &gt; Destaques</a>.</p></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="evo-new-days">Etiqueta "Novo"</label></th>
+						<td><input type="number" id="evo-new-days" min="1" max="180" name="<?php echo esc_attr( $name ); ?>[new_days]" value="<?php echo esc_attr( $o['new_days'] ); ?>" class="small-text"> dias depois da publicação
+							<p class="description">Aparece nos cards da busca, do catálogo e das linhas da home, menos na linha "Novidades".</p></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="evo-popular">"Mais assistidas" considera os últimos</label></th>

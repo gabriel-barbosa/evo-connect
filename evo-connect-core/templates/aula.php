@@ -30,6 +30,16 @@ $param_of    = array_flip( Catalog::params() );
 $chart_id    = (int) get_post_meta( $aula_id, '_evo_chart', true );
 $chart_id    = $chart_id && wp_attachment_is_image( $chart_id ) ? $chart_id : 0;
 
+// Série: lista de episódios, posição desta aula e próximo episódio.
+$serie     = $data['serie'];
+$serie_eps = $serie ? EvoConnect\Series::episodes( $serie['id'] ) : array();
+$serie_pos = $serie ? array_search( $aula_id, $serie_eps, true ) : false;
+$serie_next = ( false !== $serie_pos && isset( $serie_eps[ $serie_pos + 1 ] ) ) ? $serie_eps[ $serie_pos + 1 ] : 0;
+if ( $serie && count( $serie_eps ) < 2 ) {
+	$serie = null; // Série com uma aula visível só não precisa da lista.
+}
+$related = array_values( array_diff( $related, $serie_eps ) );
+
 // Texto da aula: resumo no topo, texto completo em "Ler mais".
 $content = trim( (string) $post_obj->post_content ) ? apply_filters( 'the_content', $post_obj->post_content ) : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 $excerpt = has_excerpt( $aula_id ) ? get_the_excerpt( $aula_id ) : wp_trim_words( wp_strip_all_tags( $content ), 32 );
@@ -45,6 +55,9 @@ $regioes    = ( $regioes && ! is_wp_error( $regioes ) ) ? $regioes : array();
 
 // Seções presentes (para a navegação).
 $sections = array();
+if ( $serie ) {
+	$sections['serie'] = __( 'Série', 'evo-connect' );
+}
 if ( $chart_id || $tabela ) {
 	$sections['ficha'] = $chart_id && $tabela ? __( 'Chart e quantidades', 'evo-connect' ) : ( $tabela ? __( 'Quantidades', 'evo-connect' ) : __( 'Chart', 'evo-connect' ) );
 }
@@ -81,6 +94,12 @@ $step_html = function ( string $t ): string {
 					</div>
 				<?php endif; ?>
 
+				<?php if ( $serie ) : ?>
+					<a class="evo-aula-serie" href="<?php echo esc_url( $serie['url'] ); ?>">
+						<?php echo esc_html( sprintf( __( 'Série %1$s · Episódio %2$d de %3$d', 'evo-connect' ), $serie['name'], (int) $serie_pos + 1, count( $serie_eps ) ) ); ?>
+					</a>
+				<?php endif; ?>
+
 				<h1 class="evo-aula-title"><?php echo esc_html( get_the_title( $aula_id ) ); ?></h1>
 
 				<?php if ( $data['produtos'] || $categorias ) : ?>
@@ -105,6 +124,9 @@ $step_html = function ( string $t ): string {
 				<?php endif; ?>
 
 				<div class="evo-aula-actions">
+					<?php if ( $serie && $serie_next ) : ?>
+						<a class="evo-btn evo-btn--light" href="<?php echo esc_url( (string) get_permalink( $serie_next ) ); ?>"><?php esc_html_e( 'Próximo episódio', 'evo-connect' ); ?><?php echo evo_icon( 'chevron', 15 ); // phpcs:ignore ?></a>
+					<?php endif; ?>
 					<?php echo Render::save_button( $aula_id ); // phpcs:ignore ?>
 				</div>
 			</div>
@@ -126,6 +148,31 @@ $step_html = function ( string $t ): string {
 	<?php endif; ?>
 
 	<div class="evo-aula-wrap">
+
+		<?php if ( $serie ) : ?>
+			<section class="evo-aula-sec" id="serie">
+				<div class="evo-row-head">
+					<h2 class="evo-sec-title"><?php echo esc_html( $serie['name'] ); ?></h2>
+					<span class="evo-row-note"><?php echo esc_html( sprintf( __( 'Episódio %1$d de %2$d', 'evo-connect' ), (int) $serie_pos + 1, count( $serie_eps ) ) ); ?></span>
+					<a class="evo-rail-more" href="<?php echo esc_url( $serie['url'] ); ?>"><?php esc_html_e( 'Ver a série', 'evo-connect' ); ?> <?php echo evo_icon( 'chevron', 14 ); // phpcs:ignore ?></a>
+				</div>
+				<div class="evo-rail evo-rail--eps" tabindex="0" data-evo-eps>
+					<?php foreach ( $serie_eps as $i => $eid ) : ?>
+						<?php $d = Render::card_data( $eid ); ?>
+						<a class="evo-card evo-ep-card<?php echo $eid === $aula_id ? ' is-current' : ''; ?>" href="<?php echo esc_url( $d['url'] ); ?>" <?php echo $eid === $aula_id ? 'aria-current="page"' : ''; ?>>
+							<span class="evo-thumb">
+								<?php echo $d['thumb']; // phpcs:ignore ?>
+								<span class="evo-thumb-tags"><span class="evo-thumb-type"><?php echo $eid === $aula_id ? esc_html__( 'Assistindo', 'evo-connect' ) : esc_html( sprintf( __( 'Ep. %d', 'evo-connect' ), $i + 1 ) ); ?></span></span>
+								<?php if ( $d['completed'] ) : ?><span class="evo-thumb-done"><?php echo evo_icon( 'check', 14 ); // phpcs:ignore ?></span><?php endif; ?>
+								<?php if ( $d['duration'] ) : ?><span class="evo-thumb-dur"><?php echo esc_html( $d['duration'] ); ?></span><?php endif; ?>
+								<?php if ( $d['percent'] > 0 && ! $d['completed'] ) : ?><span class="evo-thumb-prog"><i style="width:<?php echo (int) $d['percent']; ?>%"></i></span><?php endif; ?>
+							</span>
+							<span class="evo-card-title"><?php echo esc_html( $d['title'] ); ?></span>
+						</a>
+					<?php endforeach; ?>
+				</div>
+			</section>
+		<?php endif; ?>
 
 		<?php if ( isset( $sections['ficha'] ) ) : ?>
 			<section class="evo-aula-sec" id="ficha">

@@ -23,6 +23,11 @@ class Catalog {
 		);
 	}
 
+	/** Taxonomias consideradas na busca por texto (filtros + séries). */
+	public static function search_taxonomies(): array {
+		return array_merge( array_values( self::params() ), array( EVO_TAX_SERIE ) );
+	}
+
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 	}
@@ -164,14 +169,14 @@ class Catalog {
 
 		// 2. Termos (produto, região, formato, categoria).
 		$term_ids = get_terms( array(
-			'taxonomy'   => array_values( self::params() ),
+			'taxonomy'   => self::search_taxonomies(),
 			'name__like' => $word,
 			'hide_empty' => true,
 			'fields'     => 'ids',
 		) );
 		if ( $term_ids && ! is_wp_error( $term_ids ) ) {
 			$tax_or = array( 'relation' => 'OR' );
-			foreach ( self::params() as $taxonomy ) {
+			foreach ( self::search_taxonomies() as $taxonomy ) {
 				$tax_or[] = array( 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $term_ids, 'include_children' => true );
 			}
 			$ids = array_merge( $ids, get_posts( $base + array( 'tax_query' => $tax_or ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery

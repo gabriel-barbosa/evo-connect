@@ -93,7 +93,8 @@
 .evo-meta-row b { color: var(--evo-fg); font-weight: 600; }
 
 /* Trilhos */
-.evo-rails { display: grid; gap: 36px; padding-block: 28px 56px; }
+.evo-rails { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 28px 56px; }
+.evo-rail-section { min-width: 0; }
 .evo-row-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 12px; }
 .evo-row-head h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--evo-fg); }
 .evo-row-note { color: var(--evo-muted); font-size: 13px; }
@@ -118,6 +119,15 @@
 	position: absolute; color: #fff; background: rgba(14, 19, 27, .62); border-radius: 6px; line-height: 1;
 }
 .evo-thumb-type { left: 8px; top: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.evo-thumb-tags { position: absolute; left: 8px; top: 8px; right: 40px; display: flex; flex-wrap: wrap; gap: 4px; }
+.evo-thumb-tags .evo-thumb-type { position: static; }
+.evo-thumb-new, .evo-badge-new {
+	display: inline-block; padding: 5px 8px; border-radius: 6px; line-height: 1; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+	text-transform: uppercase; background: #FFFFFF; color: #12203A; box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+}
+.evo-badge-new { padding: 3px 6px; font-size: 10px; vertical-align: 2px; background: var(--evo-brand); color: var(--evo-brand-ink); box-shadow: none; }
+.evo-card-serie { font: 500 11px/1.3 var(--evo-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--evo-muted); margin-bottom: -4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-card-meta { font-size: 13px; color: var(--evo-muted); line-height: 1.4; }
 .evo-thumb-dur { right: 8px; bottom: 8px; padding: 4px 6px; font: 500 11px/1 var(--evo-mono); }
 .evo-thumb-done { right: 8px; top: 8px; padding: 4px; display: grid; background: var(--evo-ok); }
 .evo-thumb-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .3); }
@@ -484,4 +494,70 @@ a.evo-chip--reg:hover { border-color: var(--evo-brand); color: var(--evo-fg); }
 	.evo-apl tfoot td.lbl { display: none; }
 	.evo-apl tfoot tr:first-child { flex-wrap: wrap; }
 	.evo-apl tfoot tr:first-child td.lbl { display: block; flex: 0 0 100%; }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Séries                                                              */
+/* ------------------------------------------------------------------ */
+.evo-btn--light { background: #EEF2F7; color: #12203A; border-color: #EEF2F7; }
+.evo-aula-hero .evo-btn--light { background: #EEF2F7; color: #12203A; border-color: #EEF2F7; }
+.evo-aula-serie {
+	display: inline-flex; margin-top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(126, 155, 208, .18);
+	color: #DDE5EE; font-size: 12.5px; font-weight: 600; text-decoration: none;
+}
+.evo-aula-serie:hover { background: rgba(126, 155, 208, .3); }
+.evo-aula-serie + .evo-aula-title { margin-top: 12px; }
+
+/* Card de série: "pilha" de capas atrás */
+.evo-rail--series { grid-auto-columns: minmax(260px, 300px); }
+.evo-serie-card { padding-top: 10px; }
+.evo-serie-thumb { overflow: visible; }
+.evo-serie-thumb::before, .evo-serie-thumb::after {
+	content: ""; position: absolute; left: 10px; right: 10px; top: -5px; height: 10px; border-radius: 10px 10px 0 0;
+	background: color-mix(in srgb, var(--evo-brand) 55%, var(--evo-surface)); z-index: -1;
+}
+.evo-serie-thumb::after { left: 20px; right: 20px; top: -10px; background: color-mix(in srgb, var(--evo-brand) 30%, var(--evo-surface)); z-index: -2; }
+.evo-serie-thumb > .evo-thumb-img, .evo-serie-thumb > .evo-thumb-art { border-radius: var(--evo-r-md); }
+.evo-serie-card .evo-thumb { isolation: isolate; }
+
+/* Lista de episódios na aula */
+.evo-rail--eps { grid-auto-columns: minmax(200px, 230px); }
+.evo-ep-card .evo-card-title { font-size: 14px; }
+.evo-ep-card.is-current .evo-thumb { outline: 3px solid var(--evo-brand); outline-offset: -3px; }
+.evo-ep-card.is-current .evo-card-title { color: var(--evo-accent); }
+#serie .evo-row-head { align-items: baseline; }
+#serie .evo-sec-title { margin: 0; }
+
+/* Página da série */
+.evo-serie-hero { background: #0B1118; color: #EEF2F7; }
+.evo-serie-hero-inner {
+	max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: center;
+	padding: 32px max(16px, env(safe-area-inset-right, 0px)) 36px max(16px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 900px) { .evo-serie-hero-inner { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); } }
+@media (max-width: 900px) { .evo-serie-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; } }
+.evo-serie-cover { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #1C2533; max-width: 100%; }
+.evo-serie-cover img, .evo-serie-cover svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.evo-serie-info .evo-aula-lead p { margin: 0 0 8px; }
+.evo-serie-progress { margin-top: 18px; display: grid; gap: 6px; max-width: 360px; }
+.evo-serie-progress span { display: block; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.evo-serie-progress i { display: block; height: 100%; background: var(--evo-brand); }
+.evo-serie-progress small { color: #9AA8BC; font-size: 12.5px; }
+.evo-episodes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 1080px; }
+.evo-episode {
+	display: grid; grid-template-columns: 36px 220px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px; border-radius: var(--evo-r-md);
+	background: var(--evo-surface); border: 1px solid var(--evo-line); color: var(--evo-fg); text-decoration: none;
+}
+.evo-episode:hover { border-color: var(--evo-brand); }
+.evo-episode.is-next { border-color: var(--evo-brand); box-shadow: 0 0 0 1px var(--evo-brand); }
+.evo-episode-num { font-size: 22px; font-weight: 800; color: var(--evo-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.evo-episode-body { display: grid; gap: 6px; min-width: 0; }
+.evo-episode-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.evo-episode-text { font-size: 13.5px; color: var(--evo-muted); line-height: 1.45; }
+@media (max-width: 640px) {
+	.evo-episode { grid-template-columns: 28px minmax(0, 1fr); gap: 10px 12px; }
+	.evo-episode-thumb { grid-column: 2; }
+	.evo-episode-body { grid-column: 2; }
+	.evo-episode-num { grid-row: 1; align-self: start; font-size: 18px; }
 }

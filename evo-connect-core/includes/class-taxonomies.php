@@ -21,6 +21,7 @@ class Taxonomies {
 			EVO_TAX_REGIAO    => array( 'Regiões do corpo', 'Região do corpo', 'regiao', true, true ),
 			EVO_TAX_FORMATO   => array( 'Formatos', 'Formato', 'formato', true, true ),
 			EVO_TAX_PUBLICO   => array( 'Públicos', 'Público', 'publico', true, false ),
+			EVO_TAX_SERIE     => array( 'Séries', 'Série', 'serie', false, true ),
 		);
 
 		foreach ( $defs as $taxonomy => [ $plural, $singular, $slug, $hierarchical, $public ] ) {
@@ -40,9 +41,11 @@ class Taxonomies {
 				'hierarchical'      => $hierarchical,
 				'public'            => $public,
 				'show_ui'           => true,
-				'show_admin_column' => in_array( $taxonomy, array( EVO_TAX_PRODUTO, EVO_TAX_CATEGORIA, EVO_TAX_PUBLICO ), true ),
+				'show_admin_column' => in_array( $taxonomy, array( EVO_TAX_PRODUTO, EVO_TAX_CATEGORIA, EVO_TAX_PUBLICO, EVO_TAX_SERIE ), true ),
 				'show_in_rest'      => true,
 				'rewrite'           => $public ? array( 'slug' => 'aulas/' . $slug, 'with_front' => false, 'hierarchical' => $hierarchical ) : false,
+				// A série é escolhida na caixa "Série" (com o número do episódio).
+				'meta_box_cb'       => EVO_TAX_SERIE === $taxonomy ? false : null,
 			) );
 		}
 	}

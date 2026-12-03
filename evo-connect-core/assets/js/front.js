@@ -291,6 +291,11 @@
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-molecules]'), molecules);
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-hero]'), heroSlider);
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-pagenav]'), pageNav);
+		// Lista de episódios abre rolada até a aula atual.
+		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-eps]'), function (rail) {
+			var cur = rail.querySelector('.is-current');
+			if (cur) rail.scrollLeft = Math.max(0, cur.offsetLeft - rail.offsetLeft - 24);
+		});
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

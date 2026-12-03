@@ -15,6 +15,7 @@ const EVO_TAX_REGIAO    = 'evo_regiao';
 const EVO_TAX_FORMATO   = 'evo_formato';
 const EVO_TAX_PLANO     = 'evo_plano'; // Desativada na v0.3 (plano virou texto livre); mantida para a migração.
 const EVO_TAX_PUBLICO   = 'evo_publico';
+const EVO_TAX_SERIE     = 'evo_serie';
 
 /**
  * Taxonomias que aparecem como filtro no catálogo, na ordem de exibição.
