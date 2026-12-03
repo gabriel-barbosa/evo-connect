@@ -60,7 +60,7 @@ class Aula_Meta {
 	public static function add_boxes(): void {
 		add_meta_box( 'evo-video', 'Vídeo (Panda Video)', array( __CLASS__, 'box_video' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-tabela', 'Produtos e quantidades', array( __CLASS__, 'box_tabela' ), EVO_CPT_AULA, 'normal', 'high' );
-		add_meta_box( 'evo-procedimento', 'Procedimento técnico (opcional)', array( __CLASS__, 'box_procedimento' ), EVO_CPT_AULA, 'normal', 'high' );
+		add_meta_box( 'evo-procedimento', 'Passo a passo (opcional)', array( __CLASS__, 'box_procedimento' ), EVO_CPT_AULA, 'normal', 'high' );
 		add_meta_box( 'evo-refs', 'Referências e materiais', array( __CLASS__, 'box_refs' ), EVO_CPT_AULA, 'normal', 'default' );
 		add_meta_box( 'evo-destaque', 'Destaque', array( __CLASS__, 'box_destaque' ), EVO_CPT_AULA, 'side', 'high' );
 		add_meta_box( 'evo-chart', 'Chart do procedimento', array( __CLASS__, 'box_chart' ), EVO_CPT_AULA, 'side', 'default' );
@@ -194,25 +194,130 @@ class Aula_Meta {
 				<button type="button" class="button" data-evo-chart-pick><?php echo $src ? 'Trocar imagem' : 'Escolher imagem'; ?></button>
 				<button type="button" class="button-link evo-chart-remove" data-evo-chart-remove <?php echo $src ? '' : 'hidden'; ?>>Remover</button>
 			</p>
-			<p class="description">Imagem com a marcação do procedimento (vetores, pontos, áreas). Aparece na aula acima da tabela, com zoom ao clicar. Opcional.</p>
+			<p class="description">Imagem com a marcação do procedimento (vetores, pontos, áreas). Aparece na aula ao lado da tabela, com zoom ao clicar. Opcional.</p>
 		</div>
 		<?php
 	}
 
 	public static function box_procedimento( \WP_Post $post ): void {
-		echo '<p class="description">Passo a passo do protocolo (preparação do paciente, técnica, pós-procedimento). Use listas numeradas e negrito para os subtítulos. Se ficar vazio, a seção não aparece na aula.</p>';
-		wp_editor(
-			(string) get_post_meta( $post->ID, '_evo_procedimento', true ),
-			'evo_procedimento',
-			array(
-				'textarea_name' => 'evo_procedimento',
-				'textarea_rows' => 12,
-				'media_buttons' => false,
-				'teeny'         => false,
-				'quicktags'     => array( 'buttons' => 'strong,em,ul,ol,li,link' ),
-				'tinymce'       => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo', 'toolbar2' => '', 'block_formats' => 'Parágrafo=p;Subtítulo=h3' ),
-			)
-		);
+		$etapas = self::get_etapas( $post->ID );
+		$cont   = (bool) get_post_meta( $post->ID, '_evo_etapas_continua', true ) || ! metadata_exists( 'post', $post->ID, '_evo_etapas_continua' );
+		?>
+		<p class="description">Organize o passo a passo em etapas com o nome que fizer sentido (ex.: "Preparação do paciente", "Técnica", "Pós-procedimento"), ou use uma etapa só, sem título. Escreva <strong>um passo por linha</strong>. Se o passo começar com um rótulo seguido de dois-pontos (ex.: "Registro fotográfico: capture..."), o rótulo aparece em negrito. Sem etapas, a seção não aparece na aula.</p>
+		<div id="evo-etapas" class="evo-etapas">
+			<?php
+			foreach ( $etapas as $i => $etapa ) {
+				self::etapa_row( (string) $i, $etapa );
+			}
+			?>
+		</div>
+		<script type="text/html" id="tmpl-evo-etapa"><?php self::etapa_row( '__e__', array() ); ?></script>
+		<p class="evo-etapas-foot">
+			<button type="button" class="button" id="evo-etapa-add">Adicionar etapa</button>
+			<label><input type="checkbox" name="evo_etapas_continua" value="1" <?php checked( $cont ); ?>> Numeração contínua entre as etapas (1 a 13, em vez de recomeçar em cada etapa)</label>
+		</p>
+		<?php
+	}
+
+	private static function etapa_row( string $i, array $etapa ): void {
+		$etapa = wp_parse_args( $etapa, array( 'titulo' => '', 'passos' => array() ) );
+		$n     = 'evo_etapas[' . $i . ']';
+		?>
+		<div class="evo-etapa">
+			<div class="evo-etapa-head">
+				<span class="evo-col-handle" title="Arrastar para reordenar">⋮⋮</span>
+				<input type="text" class="evo-txt" name="<?php echo esc_attr( $n ); ?>[titulo]" value="<?php echo esc_attr( $etapa['titulo'] ); ?>" placeholder="Título da etapa (opcional), ex.: Preparação do paciente">
+				<button type="button" class="button-link evo-etapa-remove">Remover etapa</button>
+			</div>
+			<textarea class="widefat" rows="5" name="<?php echo esc_attr( $n ); ?>[passos]" placeholder="Um passo por linha&#10;Fotografia padronizada.&#10;Aplicação de anestesia tópica (lidocaína 4%) – 20/30 minutos."><?php echo esc_textarea( implode( "\n", (array) $etapa['passos'] ) ); ?></textarea>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Etapas do procedimento: [ [titulo, passos[]], ... ].
+	 * Aulas da v0.4 (texto formatado) são convertidas na leitura.
+	 */
+	public static function get_etapas( int $post_id ): array {
+		$etapas = get_post_meta( $post_id, '_evo_etapas', true );
+		if ( is_array( $etapas ) ) {
+			return $etapas;
+		}
+		$legacy = (string) get_post_meta( $post_id, '_evo_procedimento', true );
+		return $legacy ? self::parse_legacy_procedimento( $legacy ) : array();
+	}
+
+	/** Remove "6. " / "6) " do começo de um passo. */
+	private static function clean_step( string $t ): string {
+		$t = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) ) );
+		return trim( preg_replace( '/^\d{1,3}\s*[\.\)\-–]\s*/u', '', $t ) );
+	}
+
+	/** Converte o texto formatado antigo em etapas (títulos em negrito/subtítulo + listas ou linhas). */
+	public static function parse_legacy_procedimento( string $html ): array {
+		$etapas  = array();
+		$current = array( 'titulo' => '', 'passos' => array() );
+		$flush   = function () use ( &$etapas, &$current ) {
+			if ( $current['passos'] || $current['titulo'] ) {
+				$etapas[] = $current;
+			}
+			$current = array( 'titulo' => '', 'passos' => array() );
+		};
+		$doc = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$doc->loadHTML( '<?xml encoding="utf-8"?><div id="r">' . wpautop( $html ) . '</div>' );
+		libxml_clear_errors();
+		$root = $doc->getElementById( 'r' );
+		if ( ! $root ) {
+			return array();
+		}
+		foreach ( $root->childNodes as $node ) {
+			if ( ! $node instanceof \DOMElement ) {
+				continue;
+			}
+			$tag  = strtolower( $node->tagName );
+			$text = trim( $node->textContent );
+			if ( '' === $text ) {
+				continue;
+			}
+			$strong   = $node->getElementsByTagName( 'strong' )->item( 0 ) ?: $node->getElementsByTagName( 'b' )->item( 0 );
+			$is_title = in_array( $tag, array( 'h2', 'h3', 'h4', 'h5' ), true )
+				|| ( 'p' === $tag && $strong && trim( $strong->textContent ) === $text );
+			if ( $is_title ) {
+				$flush();
+				$current['titulo'] = rtrim( $text, " :\u{00A0}" );
+				continue;
+			}
+			if ( in_array( $tag, array( 'ol', 'ul' ), true ) ) {
+				foreach ( $node->getElementsByTagName( 'li' ) as $li ) {
+					$step = self::clean_step( $li->textContent );
+					if ( '' !== $step ) {
+						$current['passos'][] = $step;
+					}
+				}
+				continue;
+			}
+			// Parágrafo: cada linha (separada por <br>) vira um passo; um título em negrito no começo vira etapa.
+			$inner = '';
+			foreach ( $node->childNodes as $c ) {
+				$inner .= $doc->saveHTML( $c );
+			}
+			$lines = preg_split( '#<br\s*/?>|\n#i', $inner );
+			foreach ( $lines as $k => $line ) {
+				$plain = self::clean_step( wp_strip_all_tags( $line ) );
+				if ( '' === $plain ) {
+					continue;
+				}
+				if ( 0 === $k && preg_match( '#^\s*<(strong|b)>(.*?)</\1>\s*$#is', trim( $line ) ) ) {
+					$flush();
+					$current['titulo'] = rtrim( $plain, " :" );
+					continue;
+				}
+				$current['passos'][] = $plain;
+			}
+		}
+		$flush();
+		return $etapas;
 	}
 
 	public static function box_refs( \WP_Post $post ): void {
@@ -280,9 +385,24 @@ class Aula_Meta {
 		$chart = absint( $_POST['evo_chart'] ?? 0 );
 		$chart && wp_attachment_is_image( $chart ) ? update_post_meta( $post_id, '_evo_chart', $chart ) : delete_post_meta( $post_id, '_evo_chart' );
 
-		// Procedimento técnico (opcional).
-		$proc = wp_kses_post( wp_unslash( (string) ( $_POST['evo_procedimento'] ?? '' ) ) );
-		trim( wp_strip_all_tags( $proc ) ) ? update_post_meta( $post_id, '_evo_procedimento', $proc ) : delete_post_meta( $post_id, '_evo_procedimento' );
+		// Procedimento técnico (opcional): etapas com passos, um por linha.
+		$etapas = array();
+		foreach ( (array) ( $_POST['evo_etapas'] ?? array() ) as $key => $etapa ) {
+			if ( '__e__' === (string) $key || ! is_array( $etapa ) ) {
+				continue;
+			}
+			$titulo = sanitize_text_field( wp_unslash( (string) ( $etapa['titulo'] ?? '' ) ) );
+			$passos = array_values( array_filter( array_map(
+				fn( $l ) => self::clean_step( sanitize_text_field( $l ) ),
+				preg_split( '/\R/u', wp_unslash( (string) ( $etapa['passos'] ?? '' ) ) )
+			), 'strlen' ) );
+			if ( $titulo || $passos ) {
+				$etapas[] = array( 'titulo' => $titulo, 'passos' => $passos );
+			}
+		}
+		update_post_meta( $post_id, '_evo_etapas', $etapas );
+		update_post_meta( $post_id, '_evo_etapas_continua', empty( $_POST['evo_etapas_continua'] ) ? 0 : 1 );
+		delete_post_meta( $post_id, '_evo_procedimento' );
 
 		// Referências e materiais.
 		update_post_meta( $post_id, '_evo_referencias', sanitize_textarea_field( wp_unslash( (string) ( $_POST['evo_referencias'] ?? '' ) ) ) );

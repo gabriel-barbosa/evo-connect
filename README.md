@@ -44,8 +44,8 @@ Tudo fica no menu **EVO Connect** do painel:
 - **Aulas**: título, resumo, texto, imagem destacada (opcional) e:
   - **Vídeo (Panda Video)**: cole o código de incorporação, o link do player ou só o ID. O plugin identifica o vídeo, e a duração e a thumbnail vêm da API do Panda.
   - **Produtos e quantidades**: tabela com Região · Plano · Produto · Diluição · Esquerdo · Direito · Unidade. Região e plano são **texto livre** (com sugestões ao digitar), porque o nome anatômico usado numa aula nem sempre serve como categoria. As colunas **Plano** e **Diluição** são opcionais: ligue ou desligue por aula. A Diluição liga sozinha quando um produto EvoSculpt é escolhido. Regiões sem lado (ex.: prócero, mento) usam a opção **Sem lado** na linha: uma quantidade só, ocupando as colunas Esquerdo e Direito. O total é calculado sozinho, os produtos usados também passam a valer nos filtros, e o texto da tabela entra na busca.
-  - **Chart do procedimento** (opcional, caixa lateral): imagem com a marcação do procedimento. Aparece na aula acima da tabela e amplia ao clicar.
-  - **Procedimento técnico** (opcional): passo a passo com listas numeradas e subtítulos. Vazio, a seção não aparece.
+  - **Chart do procedimento** (opcional, caixa lateral): imagem com a marcação do procedimento. Aparece ao lado da tabela e amplia ao clicar.
+  - **Passo a passo** (opcional): etapas com o nome que fizer sentido (ou uma etapa só, sem título), um passo por linha. Numeração contínua entre etapas ou recomeçando em cada uma. "Rótulo: texto" deixa o rótulo em negrito. Vazio, a seção não aparece.
   - **Referências e materiais**: uma referência por linha (DOIs e links viram links clicáveis) e PDFs da biblioteca de mídia.
   - **Regiões do corpo** (caixa lateral): as regiões usadas nos filtros e nas etiquetas dos cards.
   - **Público**: Todos, Médicos ou HOF. Sem marcação, a aula vale para todos.
@@ -106,7 +106,7 @@ Em **EVO Connect → Destaques**, escolha até 10 aulas e arraste para definir a
 
 O tema funciona com e sem Elementor:
 
-- **Sem Elementor**: a página inicial já mostra destaque + trilhos, e a página da aula (em "modo cinema": vídeo numa faixa escura do tamanho da tela, conteúdo abaixo e aulas relacionadas ao lado) e o catálogo têm layout próprio.
+- **Sem Elementor**: a página inicial já mostra destaque + trilhos, e a página da aula (topo escuro com as informações ao lado do vídeo, navegação fixa pelas seções, chart ao lado da tabela, passo a passo em etapas) e o catálogo têm layout próprio.
 - **Com Elementor**: monte qualquer página e use o widget **Shortcode** com:
 
 | Shortcode | O que mostra |

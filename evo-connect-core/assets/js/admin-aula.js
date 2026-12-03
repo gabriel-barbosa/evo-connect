@@ -129,4 +129,23 @@ jQuery(function ($) {
 		$(this).prop('hidden', true);
 		$chart.find('[data-evo-chart-pick]').text('Escolher imagem');
 	});
+
+	/* Passo a passo: etapas */
+	var $etapas = $('#evo-etapas');
+	var etapaTpl = $('#tmpl-evo-etapa').html();
+	$('#evo-etapa-add').on('click', function () {
+		var $e = $(etapaTpl.replace(/__e__/g, 'n' + (counter++)));
+		$etapas.append($e);
+		$e.find('input[type=text]').trigger('focus');
+	});
+	$etapas.on('click', '.evo-etapa-remove', function () {
+		$(this).closest('.evo-etapa').remove();
+	});
+	if ($.fn.sortable) {
+		$etapas.sortable({ handle: '.evo-col-handle', axis: 'y' });
+	}
+	if (!$etapas.children().length && etapaTpl) {
+		$('#evo-etapa-add').trigger('click');
+		$etapas.find('input[type=text]').trigger('blur');
+	}
 });

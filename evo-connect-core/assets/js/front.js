@@ -256,10 +256,41 @@
 		if (dlg && dlg.open && (e.target.closest('[data-evo-zoom-close]') || e.target === dlg)) dlg.close();
 	});
 
+	/* ---------------- Página da aula: "Ler mais" e navegação ---------------- */
+
+	document.addEventListener('click', function (e) {
+		var t = e.target.closest('[data-evo-lead-toggle]');
+		if (!t) return;
+		var box = t.closest('[data-evo-lead]');
+		var full = box.querySelector('.evo-aula-full');
+		var open = full.hidden;
+		full.hidden = !open;
+		box.classList.toggle('is-open', open);
+		t.textContent = open ? 'Ler menos' : 'Ler mais';
+		t.setAttribute('aria-expanded', open ? 'true' : 'false');
+	});
+
+	function pageNav(nav) {
+		var links = nav.querySelectorAll('a');
+		var secs = Array.prototype.map.call(links, function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+		function update() {
+			var y = window.scrollY + 160, cur = -1;
+			secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+			Array.prototype.forEach.call(links, function (a, i) { a.classList.toggle('is-active', i === cur); });
+			if (cur > -1 && links[cur].scrollIntoView && nav.scrollWidth > nav.clientWidth) {
+				var inner = links[cur].parentNode;
+				inner.scrollLeft = links[cur].offsetLeft - 16;
+			}
+		}
+		window.addEventListener('scroll', update, { passive: true });
+		update();
+	}
+
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-catalog]'), function (el) { new Catalog(el); });
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-molecules]'), molecules);
 		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-hero]'), heroSlider);
+		Array.prototype.forEach.call(document.querySelectorAll('[data-evo-pagenav]'), pageNav);
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

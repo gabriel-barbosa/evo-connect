@@ -37,3 +37,10 @@
 .evo-tabela-row.is-unica .evo-c-dir input { display: none; }
 .evo-tabela-row.is-unica .evo-unica-note { display: inline; }
 .evo-th-note { font-weight: 400; color: #8c8f94; }
+
+.evo-etapas { display: grid; gap: 12px; margin: 12px 0; }
+.evo-etapa { border: 1px solid #dcdcde; border-radius: 6px; padding: 10px 12px; background: #fff; display: grid; gap: 8px; }
+.evo-etapa-head { display: flex; align-items: center; gap: 10px; }
+.evo-etapa-head .evo-txt { flex: 1; font-weight: 600; }
+.evo-etapa-remove { color: #b32d2e !important; white-space: nowrap; }
+.evo-etapas-foot { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
